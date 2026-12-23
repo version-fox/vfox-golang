@@ -155,6 +155,27 @@ case("Available lists the releases of the platform, and only those with an archi
     assert(#plugin:Available({}) == 5)
 end)
 
+case("Linux arm uses ARMv6 archives from both release lists", function()
+    setup("linux", "arm")
+    local listed = plugin:Available({})
+    local want = { "1.27.3", "1.26.10", "1.27.2", "1.24.0", "1.20" }
+    assert(#listed == #want, "listed " .. #listed .. " ARMv6 releases, not " .. #want)
+    for i, version in ipairs(want) do
+        assert(listed[i].version == version, i .. ": " .. tostring(listed[i].version))
+    end
+    local current = plugin:PreInstall({ version = "latest" })
+    assert(current.version == "1.27.3", current.version)
+    assert(current.url == "https://go.dev/dl/go1.27.3.linux-armv6l.tar.gz", current.url)
+    assert(current.sha256 == "d6f4e11dd7157030d7ac11c51c8f73201a2db932d593c3106b1da11cc32bfdf8", current.sha256)
+    local archived = plugin:PreInstall({ version = "1.24.0" })
+    assert(archived.url == "https://go.dev/dl/go1.24.0.linux-armv6l.tar.gz", archived.url)
+    assert(archived.sha256 == "695dc54fa14cd3124fa6900d7b5ae39eeac23f7a4ecea81656070160fac2c54a", archived.sha256)
+    setup("windows", "arm")
+    assert(#plugin:Available({}) == 0, "Linux's ARM mapping must not apply to Windows")
+    setup("darwin", "arm")
+    assert(#plugin:Available({}) == 0, "Linux's ARM mapping must not apply to macOS")
+end)
+
 case("PreInstall takes latest for the first release listed, with its checksum", function()
     setup("linux", "amd64")
     local release = plugin:PreInstall({ version = "latest" })

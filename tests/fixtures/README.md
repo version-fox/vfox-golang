@@ -1,6 +1,6 @@
 # Fixtures
 
-Offline copies of what the hooks ask go.dev for, which `tests/releases_test.lua` answers the plugin's HTTP requests with. Taken on 2026-11-04, trimmed to a few releases and platforms. The markup and the checksums are go.dev's own.
+Offline copies of what the hooks ask go.dev for, which `tests/releases_test.lua` answers the plugin's HTTP requests with. Taken on 2026-11-04, trimmed to a few releases and platforms. Linux ARMv6 archive rows for the same releases were added on 2026-12-23 from the official download archive and full JSON list (`?mode=json&include=all`). The markup and the checksums are go.dev's own.
 
 | File | From | Holds |
 | --- | --- | --- |
