@@ -47,7 +47,7 @@ vfox loads `metadata.lua`, calls a hook when a command needs it, and puts `PLUGI
 1. `https://go.dev/dl/?mode=json` lists the current releases, with the file name and the SHA-256 of each archive. Those are noted `stable`. They come first, so `latest` is the first entry.
 2. `https://go.dev/dl/` is the page of all releases. The plugin reads the tables under `div#archive` with the HTML library of vfox, and takes the rows of kind `Archive` for the operating system and the CPU of `RUNTIME`.
 
-Both are filtered by `RUNTIME.osType` and `RUNTIME.archType`; the page names them differently (`macOS`, `x86-64`, `ARM64`), which `getOsTypeAndArch` translates. A mirror (`VFOX_GOLANG_MIRROR`) replaces only the address in front of the file name, and the two requests do not change.
+Both are filtered by `RUNTIME.osType` and `RUNTIME.archType`; the page names them differently (`macOS`, `x86-64`, `ARM64`), which `getOsTypeAndArch` translates. On 32-bit ARM Linux (`GOARCH=arm`), the JSON uses `armv6l` and the archive page uses `ARMv6`; both names are mapped. A mirror (`VFOX_GOLANG_MIRROR`) replaces only the address in front of the file name, and the two requests do not change.
 
 Both go through `fetch`, which makes a request again when it fails or gets a status of 500 or more, up to `ATTEMPTS` (3) in all. Any other status that is not 200 fails at once, and a page that was had is not asked for again when the other one is. The error is the last failure, with `(after 3 attempts)` when there was more than one. The http module of vfox does not try again and ends a TLS handshake after 10 seconds, so without this a connection that is slow only the first time, such as the first one through a local proxy, stops the command, and the same command works when run again.
 

@@ -90,7 +90,7 @@ vfox link golang@1.23.1 /path/to/goroot
 
 ## 平台
 
-插件列出的是 go.dev 为 vfox 所在平台提供压缩包的版本：Linux、macOS 和 Windows。早于某个平台的第一个版本的，不会列出。2026-11-04 那天，`vfox search golang` 列出的数量：
+插件列出的是 go.dev 为 vfox 所在平台提供压缩包的版本：Linux、macOS 和 Windows。早于某个平台的第一个版本的，不会列出。除另行标注日期外，下表为 2026-11-04 那天 `vfox search golang` 列出的数量：
 
 | 平台 | 列出的版本数 |
 | --- | --- |
@@ -101,9 +101,12 @@ vfox link golang@1.23.1 /path/to/goroot
 | Linux s390x | 327 |
 | Linux ppc64le | 326 |
 | Linux arm64 | 312 |
+| Linux arm（ARMv6） | 349（2026-12-23） |
 | macOS arm64 | 187 |
 | Windows arm64 | 168 |
 | Linux riscv64 | 103 |
 | Linux loong64 | 103 |
+
+ARMv6 的数量通过 `Available` 钩子、保存的 go.dev 应答和模拟的 Linux ARM 运行环境测得，并未使用真实的 32 位 ARM 设备。
 
 E2E 测试（[e2e.md](e2e.md)）在 Linux amd64 和 arm64 上用容器运行，在 Windows amd64 和 arm64 上直接在机器上运行。

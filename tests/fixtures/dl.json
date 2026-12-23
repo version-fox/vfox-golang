@@ -49,6 +49,15 @@
         "kind": "archive"
       },
       {
+        "filename": "go1.27.3.linux-armv6l.tar.gz",
+        "os": "linux",
+        "arch": "armv6l",
+        "version": "go1.27.3",
+        "sha256": "d6f4e11dd7157030d7ac11c51c8f73201a2db932d593c3106b1da11cc32bfdf8",
+        "size": 69020373,
+        "kind": "archive"
+      },
+      {
         "filename": "go1.27.3.windows-amd64.zip",
         "os": "windows",
         "arch": "amd64",
@@ -124,6 +133,15 @@
         "version": "go1.26.10",
         "sha256": "3f4227ce7b206a513e794f1393adb473a07b46e94d18bd15d1c684bbb7319797",
         "size": 63827526,
+        "kind": "archive"
+      },
+      {
+        "filename": "go1.26.10.linux-armv6l.tar.gz",
+        "os": "linux",
+        "arch": "armv6l",
+        "version": "go1.26.10",
+        "sha256": "7d89fd32259eb0ff647381e8c3465dc32ccfc7f71cb7b9bcd95604c3481f5109",
+        "size": 65477139,
         "kind": "archive"
       },
       {

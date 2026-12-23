@@ -47,7 +47,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 1. `https://go.dev/dl/?mode=json` 列出当前的版本，带有每个压缩包的文件名和 SHA-256。它们标为 `stable`，排在最前面，所以 `latest` 就是第一项。
 2. `https://go.dev/dl/` 是全部版本的页面。插件用 vfox 的 HTML 库读取 `div#archive` 下的表格，取出类型为 `Archive`、且操作系统和 CPU 与 `RUNTIME` 一致的行。
 
-两者都按 `RUNTIME.osType` 和 `RUNTIME.archType` 过滤；页面对它们的叫法不一样（`macOS`、`x86-64`、`ARM64`），由 `getOsTypeAndArch` 翻译。镜像（`VFOX_GOLANG_MIRROR`）只替换文件名前面的地址，两个请求不会变。
+两者都按 `RUNTIME.osType` 和 `RUNTIME.archType` 过滤；页面对它们的叫法不一样（`macOS`、`x86-64`、`ARM64`），由 `getOsTypeAndArch` 翻译。 在 32 位 ARM Linux（`GOARCH=arm`）上，JSON 使用 `armv6l`，归档页面使用 `ARMv6`，插件会分别转换。镜像（`VFOX_GOLANG_MIRROR`）只替换文件名前面的地址，两个请求不会变。
 
 两个请求都经过 `fetch`：请求失败，或者得到 500 及以上的状态时，它会再发一次，一共最多 `ATTEMPTS`（3）次。其他不是 200 的状态直接失败，而且一个页面重试时，已经拿到的另一个页面不会重新请求。错误是最后一次的失败，尝试超过一次时后面跟着 `(after 3 attempts)`。vfox 的 http 模块不会重试，TLS 握手超过 10 秒就结束它，所以没有这一层的话，只有第一次很慢的连接（例如经过本地代理的第一个连接）就会让命令停下来，而同一条命令再运行一次就好了。
 

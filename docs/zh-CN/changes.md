@@ -4,6 +4,10 @@
 
 按发布版本列出用户能感受到的变化。GitHub 的 Release 页面列出了对应的 PR。
 
+## 未发布
+
+- 在 32 位 ARM Linux 上，`vfox search golang` 和 `vfox install golang@<version>` 现在可以找到 ARMv6 压缩包及其校验和，包括归档版本。
+
 ## 0.4.3（2026-11-10）
 
 - 别的工具装好的 Go 可以直接认领，不必再下载一份。`vfox link --detect golang` 会查找 mise、asdf、goenv、gvm、Homebrew、官方安装包、系统包管理器和 Scoop 装好的 Go，以及 `GOROOT` 当前指向的 Go，选中后注册给 vfox；整个过程不下载、不复制。以前每个安装都要拿着目录手工链接。需要 vfox 1.1.0 或更高版本，`vfox link` 从那里开始才有。见 [versions.md](versions.md#已经装好的-go)（[#26](https://github.com/version-fox/vfox-golang/pull/26)）。

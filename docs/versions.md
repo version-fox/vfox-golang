@@ -90,7 +90,7 @@ The directory has to be the `GOROOT`: the one with `bin/go` in it and a `VERSION
 
 ## Platforms
 
-The plugin lists the releases that go.dev has an archive of for the platform vfox runs on: Linux, macOS and Windows. A release older than the first one for a platform is not listed. On 2026-11-04 `vfox search golang` listed:
+The plugin lists the releases that go.dev has an archive of for the platform vfox runs on: Linux, macOS and Windows. A release older than the first one for a platform is not listed. Unless otherwise dated, the following counts are from `vfox search golang` on 2026-11-04:
 
 | Platform | Releases listed |
 | --- | --- |
@@ -101,9 +101,12 @@ The plugin lists the releases that go.dev has an archive of for the platform vfo
 | Linux s390x | 327 |
 | Linux ppc64le | 326 |
 | Linux arm64 | 312 |
+| Linux arm (ARMv6) | 349 (2026-12-23) |
 | macOS arm64 | 187 |
 | Windows arm64 | 168 |
 | Linux riscv64 | 103 |
 | Linux loong64 | 103 |
+
+The ARMv6 count was measured with the `Available` hook, saved go.dev responses and a simulated Linux ARM runtime, not a physical 32-bit ARM machine.
 
 The E2E tests ([e2e.md](e2e.md)) run on Linux amd64 and arm64, in containers, and on Windows amd64 and arm64, on the machine itself.

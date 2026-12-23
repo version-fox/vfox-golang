@@ -32,6 +32,8 @@ function getOsTypeAndArch()
         archType = "ARM64"
     elseif RUNTIME.archType == "386" then
         archType = "x86"
+    elseif RUNTIME.osType == "linux" and RUNTIME.archType == "arm" then
+        archType = "ARMv6"
     end
     return {
         osType = osType,
@@ -77,10 +79,15 @@ function getReleases(mirror)
     local result = {}
     local GOLANG_DOWNLOAD_URL = mirror or GOLANG_URL
     local body = json.decode(fetch(GOLANG_URL .. "?mode=json"))
+    local jsonArch = RUNTIME.archType
+    -- Go publishes its 32-bit ARM Linux archives under armv6l in the JSON list.
+    if RUNTIME.osType == "linux" and jsonArch == "arm" then
+        jsonArch = "armv6l"
+    end
     for _, info in ipairs(body) do
         local v = string.sub(info.version, 3)
         for _, file in ipairs(info.files) do
-            if file.kind == "archive" and file.os == RUNTIME.osType and file.arch == RUNTIME.archType then
+            if file.kind == "archive" and file.os == RUNTIME.osType and file.arch == jsonArch then
                 table.insert(result, {
                     version = v,
                     url = GOLANG_DOWNLOAD_URL .. file.filename,
