@@ -43,7 +43,7 @@ Only the download of the archive. The plugin still asks `https://go.dev/dl/` for
 
 ## Checksums
 
-vfox checks the archive against the SHA-256 that go.dev lists for it, and not against anything the mirror says. A mirror that serves a damaged file, or another file under the name of the archive, makes the install fail with `Checksum error` and leaves nothing installed. The container tests ([e2e.md](e2e.md)) serve a different file from a mirror on purpose to see this.
+vfox checks the archive against the checksum that go.dev lists for it (SHA-256, or SHA-1 for older archived releases such as 1.2.2–1.5.2 and 1.6beta1), and not against anything the mirror says. A mirror that serves a damaged file, or another file under the name of the archive, makes the install fail with `Checksum error` and leaves nothing installed. The container tests ([e2e.md](e2e.md)) serve a different file from a mirror on purpose to see this.
 
 A mirror that cannot be reached fails with the address vfox asked for, which shows whether the variable was read:
 

@@ -11,7 +11,7 @@
 | `plugin [PreInstall] method error: cannot list the Go releases: Get "https://go.dev/dl/?mode=json": ...` | 插件连不上 go.dev。`[Available]` 的同样报错来自 `vfox search`。镜像在这里帮不上忙，因为版本列表始终来自 go.dev。如果提示以 `(after 3 attempts)` 结尾，说明插件请求了三次，go.dev 一次也没有应答。见[网络](#网络)和[请求很慢或者失败](#请求很慢或者失败)。0.4.1 及之前的版本，提示以 `paring release info failed.` 开头。 |
 | `cannot list the Go releases: https://go.dev/dl/?mode=json answered with status 503` | go.dev 有回应，但状态不是 200。状态为 500 及以上时会再请求，三次的回应都是这样时，提示以 `(after 3 attempts)` 结尾；其他状态，例如 404，则直接结束。过一会儿再试。0.4.1 及之前的版本没有写出状态，而是以 `cannot perform concat operation between string and nil` 失败。 |
 | `failed to download golang@1.24.1 file, err:Get "<地址>": ...` | 无法从 `<地址>` 下载压缩包。用了 [`VFOX_GOLANG_MIRROR`](mirror.md) 时，地址以镜像开头；如果写成 `...golanggo1.24.1...`，说明镜像末尾少了 `/`。 |
-| `Checksum error, file: ...` | 收到的文件不是 go.dev 给出 SHA-256 的那个文件。镜像或代理给了别的东西，或者下载损坏了。重新安装，并试试不用镜像。 |
+| `Checksum error, file: ...` | 收到的文件与 go.dev 列出的校验和不符（SHA-256，以及 1.2.2–1.5.2 和 1.6beta1 等早期归档版本的 SHA-1）。镜像或代理给了别的东西，或者下载损坏了。重新安装，并试试不用镜像。 |
 | `plugin named golang already exists` | 插件已经添加过，又执行了 `vfox add golang`，见[从源码安装](install-from-source.md#已经添加过-golang-时)。 |
 | `no available version` | 没有安装任何版本时执行 `vfox list golang`。 |
 | `go: command not found` | vfox 没有挂载到 Shell，见它的[快速入门](https://vfox.dev/zh-hans/guides/quick-start.html)；或者没有选中任何版本，执行 `vfox use --global golang@<版本>`。 |

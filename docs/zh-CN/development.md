@@ -51,13 +51,13 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 
 两个请求都经过 `fetch`：请求失败，或者得到 500 及以上的状态时，它会再发一次，一共最多 `ATTEMPTS`（3）次。其他不是 200 的状态直接失败，而且一个页面重试时，已经拿到的另一个页面不会重新请求。错误是最后一次的失败，尝试超过一次时后面跟着 `(after 3 attempts)`。vfox 的 http 模块不会重试，TLS 握手超过 10 秒就结束它，所以没有这一层的话，只有第一次很慢的连接（例如经过本地代理的第一个连接）就会让命令停下来，而同一条命令再运行一次就好了。
 
-`PreInstall` 接受 `latest`，或者版本与用户输入相等的那一项。它返回 `version`、`url`、`note` 以及该项的 `sha256`。
+`PreInstall` 接受 `latest`，或者版本与用户输入相等的那一项。它返回 `version`、`url`、`note` 以及该项的校验和（长度为 40 个字符时使用 `sha1`，否则使用 `sha256`）。
 
 ## 约定
 
 几条花了不少时间才弄清楚的：
 
-- vfox 用 hook 返回的键所对应的算法对下载的文件做哈希，并把十六进制摘要与值原样比较，所以 go.dev 的 `sha256` 原样放进去。没有校验和时，vfox 会打印 `WARNING: Checksum is not provided, skip verify...` 然后继续，所以 e2e 套件要找的是 `Verifying checksum`。
+- vfox 用 hook 返回的键所对应的算法对下载的文件做哈希，并把十六进制摘要与值原样比较，所以 go.dev 的校验和原样放进去（1.4.3 等 40 位早期摘要用 `sha1`，其余用 `sha256`）。没有校验和时，vfox 会打印 `WARNING: Checksum is not provided, skip verify...` 然后继续，所以 e2e 套件要找的是 `Verifying checksum`。
 - `version` 会成为安装的名字：目录是 `v-<version>`，`vfox list` 也显示它。Go 1.20 及更早的版本把一个系列的第一个版本叫 `1.20`，插件照原样保留。
 - 找不到版本时，`PreInstall` 要用 error 报错。返回空结果更糟：vfox 1.0.13 会把它当成一次安装，打印 `Install golang@ success!`、以 0 退出，却什么也没装，0.4.1 及之前的插件就是这样。
 - `EnvKeys` 不读环境里的 `GOPATH`：vfox 会为之前选中的版本导出一个，读它就会沿用旧的包。唯一的输入是 `VFOX_GOLANG_GOPATH`，见 [gopath.md](gopath.md)。

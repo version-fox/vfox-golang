@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## Unreleased
+
+- Older archived Go releases whose go.dev checksum is a 40-character SHA-1 digest (such as `1.4.3`, `1.5.3` and `1.6beta1`) now pass `sha1` instead of `sha256` from `PreInstall`. Release 0.4.3 returned those digests as `sha256`, so `vfox install` stopped with `Checksum error`. See [versions.md](versions.md#install) ([#34](https://github.com/version-fox/vfox-golang/issues/34), [#38](https://github.com/version-fox/vfox-golang/pull/38)).
+
 ## 0.4.3 (2026-11-10)
 
 - A Go that another tool installed can be adopted instead of downloaded again. `vfox link --detect golang` finds the installations of mise, asdf, goenv, gvm, Homebrew, the official installer, the system package manager and Scoop, and the Go that `GOROOT` points at, and registers the one you choose; nothing is downloaded or copied. Before, every installation had to be linked by hand with its directory. Needs vfox 1.1.0 or later, which is where `vfox link` comes from. See [versions.md](versions.md#an-installation-that-is-already-there) ([#26](https://github.com/version-fox/vfox-golang/pull/26)).
