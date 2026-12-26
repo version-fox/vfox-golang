@@ -4,7 +4,7 @@
 
 ## Searching
 
-`vfox search golang` lists the releases that go.dev has an archive of for your platform, newest first:
+`vfox search golang` lists the releases that go.dev has an archive of for your platform, stable releases first.
 
 ```
 Available versions:
@@ -16,7 +16,9 @@ Available versions:
  ...
 ```
 
-`(stable)` marks the newest release of each of the two lines go.dev supports, which it shows on its download page. The other releases come from go.dev's list of archived versions and carry no note. That list holds release candidates and betas (`1.27rc3`, `1.5beta2`) as well.
+`(stable)` marks the newest release of each of the two lines go.dev supports. The archived releases, including older release candidates and betas (`1.27rc3`, `1.5beta2`), carry no note.
+
+**Unreleased.** A release candidate or beta in the “Unstable version” section of go.dev appears between the stable releases and the archive. Install it by its full name. `latest` still selects the newest stable release.
 
 vfox keeps the list for 12 hours (`cache.availableHookDuration` in `vfox config --list`), in `plugin/golang/.available.cache` under `~/.vfox`, so a release from the last hours may be missing from it. `vfox install` asks go.dev itself and finds the release anyway. Delete the file to have `vfox search` ask again.
 

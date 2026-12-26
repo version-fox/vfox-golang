@@ -45,7 +45,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 `lib/utils.lua` 里的 `getReleases` 发出两个请求，把结果拼在一起，第一个在前：
 
 1. `https://go.dev/dl/?mode=json` 列出当前的版本，带有每个压缩包的文件名和 SHA-256。它们标为 `stable`，排在最前面，所以 `latest` 就是第一项。
-2. `https://go.dev/dl/` 是全部版本的页面。插件用 vfox 的 HTML 库读取 `div#archive` 下的表格，取出类型为 `Archive`、且操作系统和 CPU 与 `RUNTIME` 一致的行。
+2. `https://go.dev/dl/` 是全部版本的页面。插件读取不稳定版本和 `div#archive` 下以 Go 版本号为 ID 的 `div.toggle`。稳定版使用 `toggleVisible`，已由 JSON 提供。只保留类型为 `Archive`、且操作系统和 CPU 与 `RUNTIME` 一致的行。
 
 两者都按 `RUNTIME.osType` 和 `RUNTIME.archType` 过滤；页面对它们的叫法不一样（`macOS`、`x86-64`、`ARM64`），由 `getOsTypeAndArch` 翻译。镜像（`VFOX_GOLANG_MIRROR`）只替换文件名前面的地址，两个请求不会变。
 

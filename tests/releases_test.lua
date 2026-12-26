@@ -14,8 +14,7 @@
 
 local test = require("vfox.test")
 
--- go.dev's answers are the files in tests/fixtures (taken on 2026-11-04, see the README there): the JSON of the two
--- current releases, go1.27.3 and go1.26.10, and the page of the archive, go1.27.2, go1.24.0 and go1.20.
+-- See tests/fixtures/README.md for the saved JSON and download page, including the unstable release and the archive.
 local function read(name)
     local file = assert(io.open(RUNTIME.pluginDirPath .. "/tests/fixtures/" .. name, "rb"))
     local content = file:read("*a")
@@ -114,6 +113,8 @@ end
 local DIGESTS = {
     -- go1.27.3, from the JSON.
     stable = "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40",
+    -- go1.28rc1, from the unstable section of the page.
+    rc = "5c92e3a1f302de11de60a77b8ce7947f5ac9af3b9b42902b105ea480ccc62665",
     -- go1.24.0, from the page.
     linux_amd64 = "dea9ca38a0b852a74e81c26134671af7c0fbe65d81b0dc1c5bfe22cf7d4c8858",
     linux_arm64 = "c3fa6d16ffa261091a5617145553c71d21435ce547e44cc6dfb7470865527cc7",
@@ -124,12 +125,13 @@ local DIGESTS = {
     go1_20 = "5a9ebcc65c1cce56e0d2dc616aff4c4cedcfbda8cc6f0288cc08cda3b18dcbf1",
 }
 
-case("Available lists the current releases first, noted stable, and then the archive", function()
+case("Available lists the stable releases first, then the release candidate and the archive", function()
     setup("linux", "amd64")
     local listed = plugin:Available({})
     local want = {
         { "1.27.3", "stable" },
         { "1.26.10", "stable" },
+        { "1.28rc1", "" },
         { "1.27.2", "" },
         { "1.24.0", "" },
         { "1.20", "" },
@@ -162,6 +164,14 @@ case("PreInstall takes latest for the first release listed, with its checksum", 
     assert(release.url == "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz", release.url)
     assert(release.sha256 == DIGESTS.stable, release.sha256)
     assert(release.note == "stable", release.note)
+end)
+
+case("PreInstall finds a release candidate outside the archive by its exact name", function()
+    setup("linux", "amd64")
+    local release = plugin:PreInstall({ version = "1.28rc1" })
+    assert(release.version == "1.28rc1", release.version)
+    assert(release.url == "https://go.dev/dl/go1.28rc1.linux-amd64.tar.gz", release.url)
+    assert(release.sha256 == DIGESTS.rc, release.sha256)
 end)
 
 case("PreInstall finds a release of the JSON, and one of the archive, by its exact name", function()
@@ -280,7 +290,7 @@ case("A request that fails is made again, so a failure that passes the next time
     -- The same for `vfox search`.
     setup("linux", "amd64")
     queued[JSON_URL] = { { failure = HANDSHAKE_TIMEOUT } }
-    assert(#plugin:Available({}) == 5)
+    assert(#plugin:Available({}) == 6)
 end)
 
 case("Each request is made again by itself, and an answer that was had is not asked for twice", function()
