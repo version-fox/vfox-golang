@@ -104,12 +104,13 @@ function getReleases(mirror)
                 local arch = td:eq(3):text()
                 local checksum = td:eq(5):text()
                 if kind == "Archive" and os == type.osType and arch == type.archType then
-                    table.insert(result, {
+                    local release = {
                         version = string.sub(versionStr, 3),
                         url = GOLANG_DOWNLOAD_URL .. filename,
                         note = "",
-                        sha256 = checksum,
-                    })
+                    }
+                    release[#checksum == 40 and "sha1" or "sha256"] = checksum
+                    table.insert(result, release)
                 end
             end)
         end
