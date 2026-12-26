@@ -28,7 +28,7 @@ if plugin.Detect == nil then
     return
 end
 
-local FIX = RUNTIME.pluginDirPath .. "/tests/fixtures/detect"
+local FIX = (RUNTIME.pluginDirPath:gsub("\\", "/")) .. "/tests/fixtures/detect"
 local fakeChildren = {
     [FIX .. "/mise/installs/go"] = { "1.21.5", "broken-noversion", "broken-nobinary" },
     [FIX .. "/mise/installs/go/1.21.5/bin"] = { "go" },
@@ -45,8 +45,13 @@ local fakeChildren = {
     [FIX .. "/localappdata/mise/installs/go/1.20.0/bin"] = { "go.exe" },
 }
 local seenCommands = {}
+local function unescapePosixPath(path)
+    return path:gsub("\\(.)", "%1")
+end
+
 local function quotedPath(command)
-    return command:match('^ls %-1 "(.*)" 2>/dev/null$') or command:match('^dir /b "(.*)" 2>nul$')
+    local path = command:match('^ls %-1 "(.*)" 2>/dev/null$') or command:match('^dir /b "(.*)" 2>nul$')
+    return path and unescapePosixPath(path)
 end
 io.popen = function(command)
     seenCommands[#seenCommands + 1] = command
@@ -116,11 +121,13 @@ assert(seenCommands[1]:sub(1, 7) == 'ls -1 "', "linux must list directories with
 -- Verify that detection still finds it and escapes every special character.
 local maliciousName = "go1.22.4-$(touch marker)" .. "\\" .. '"' .. string.char(96)
 local maliciousPath = FIX .. "/home/sdk/" .. maliciousName
-local escapedName = "go1.22.4-\\$(touch marker)" .. string.rep("\\", 3) .. '"' .. "\\" .. string.char(96)
-local escapedPath = FIX .. "/home/sdk/" .. escapedName
-local expectedCommand = 'ls -1 "' .. escapedPath .. '/bin" 2>/dev/null'
+local function escapePosixPath(path)
+    local specialChars = '[\\"$' .. string.char(96) .. "]"
+    return path:gsub(specialChars, "\\%0")
+end
+local expectedCommand = 'ls -1 "' .. escapePosixPath(maliciousPath .. "/bin") .. '" 2>/dev/null'
 fakeChildren[FIX .. "/home/sdk"] = { maliciousName }
-fakeChildren[escapedPath .. "/bin"] = { "go" }
+fakeChildren[maliciousPath .. "/bin"] = { "go" }
 local realOpen = io.open
 io.open = function(path, mode)
     if path == maliciousPath .. "/VERSION" then

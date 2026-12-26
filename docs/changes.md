@@ -6,7 +6,9 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
-- `vfox link --detect golang` safely handles installation paths with shell-special characters, including `$`, backticks, quotes and backslashes. It no longer interprets a directory name as shell syntax (issue #31).
+The newest release at the time of writing is 0.4.3, and `main` is ahead of it by everything under “Unreleased”.
+
+- On Linux and macOS, `vfox link --detect golang` safely handles installation paths with shell-special characters, including `$`, backticks, quotes and backslashes. The POSIX shell listing no longer treats these directory names as shell syntax (issue #31).
 
 ## 0.4.3 (2026-11-10)
 
