@@ -31,6 +31,14 @@ local function trim(value)
     return (value:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+local function baseName(path)
+    local pattern = "([^/]+)$"
+    if onWindows() then
+        pattern = "([^/\\]+)$"
+    end
+    return path:match(pattern) or path
+end
+
 --- Lists the children of a directory as full paths. Missing or unreadable
 --- directories give an empty list instead of an error.
 local function listChildren(dir)
@@ -42,7 +50,8 @@ local function listChildren(dir)
     if onWindows() then
         command = 'dir /b "' .. dir:gsub('"', "") .. '" 2>nul'
     else
-        command = 'ls -1 "' .. dir:gsub('"', "") .. '" 2>/dev/null'
+        local escapedDir = dir:gsub('[\\"$`]', "\\%0")
+        command = 'ls -1 "' .. escapedDir .. '" 2>/dev/null'
     end
     local handle = io.popen(command)
     if handle == nil then
@@ -85,7 +94,7 @@ local function executableExists(dir)
         want = "go.exe"
     end
     for _, child in ipairs(listChildren(dir .. "/bin")) do
-        local name = child:match("([^/\\]+)$") or child
+        local name = baseName(child)
         if name == want then
             return true
         end
@@ -129,7 +138,7 @@ function PLUGIN:Detect(ctx)
             if namePattern == nil then
                 addOne(child, note)
             else
-                local name = child:match("([^/\\]+)$") or child
+                local name = baseName(child)
                 if name:match(namePattern) then
                     addOne(child, note)
                 end
