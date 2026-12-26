@@ -331,4 +331,25 @@ case("The retries end: three attempts, and the failure of the last one is report
     assert(contains(message, PAGE_URL) and contains(message, "503") and contains(message, "after 3 attempts"), message)
 end)
 
+case("Archive rows with a 40-character SHA-1 checksum are keyed as sha1 instead of sha256", function()
+    setup("linux", "amd64")
+    local sha1 = "332b64236d30a8805fc8dd8b3a269915b4c507fe"
+    answers[PAGE_URL] = {
+        status_code = 200,
+        body = [[<div id="archive"><div class="toggle" id="go1.4.3"><table class="downloadtable"><tbody>]]
+            .. [[<tr><td>go1.4.3.linux-amd64.tar.gz</td><td>Archive</td><td>Linux</td><td>x86-64</td><td>60MB</td><td>]]
+            .. sha1
+            .. [[</td></tr></tbody></table></div></div>]],
+        headers = {},
+    }
+    local release = plugin:PreInstall({ version = "1.4.3" })
+    assert(release.version == "1.4.3", tostring(release.version))
+    assert(release.url == "https://go.dev/dl/go1.4.3.linux-amd64.tar.gz", tostring(release.url))
+    assert(release.sha1 == sha1, "expected sha1=" .. sha1 .. ", got " .. tostring(release.sha1))
+    assert(
+        release.sha256 == nil or release.sha256 == "",
+        "expected sha256 to be empty, got " .. tostring(release.sha256)
+    )
+end)
+
 print(cases .. " cases passed")

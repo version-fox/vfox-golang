@@ -4,7 +4,7 @@
 
 Golang plugin for [vfox](https://vfox.dev/).
 
-It installs the releases of Go that [go.dev/dl](https://go.dev/dl/) lists for your platform, and checks each download against the SHA-256 checksum that go.dev publishes. Every release gets its own `GOROOT`, `GOPATH` and `PATH` entries.
+It installs the releases of Go that [go.dev/dl](https://go.dev/dl/) lists for your platform, and checks each download against the checksum that go.dev publishes (SHA-256, or SHA-1 for older archived releases such as 1.2.2–1.5.2 and 1.6beta1). Every release gets its own `GOROOT`, `GOPATH` and `PATH` entries.
 
 ## Install
 

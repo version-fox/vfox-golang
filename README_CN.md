@@ -4,7 +4,7 @@
 
 [vfox](https://vfox.dev/) 的 Golang 插件。
 
-它安装 [go.dev/dl](https://go.dev/dl/) 为你的平台列出的 Go 版本，并按 go.dev 公布的 SHA-256 校验和检查每一次下载。每个版本都有各自的 `GOROOT`、`GOPATH` 和 `PATH` 条目。
+它安装 [go.dev/dl](https://go.dev/dl/) 为你的平台列出的 Go 版本，并按 go.dev 公布的校验和检查每一次下载（SHA-256，以及 1.2.2–1.5.2 和 1.6beta1 等早期归档版本的 SHA-1）。每个版本都有各自的 `GOROOT`、`GOPATH` 和 `PATH` 条目。
 
 ## 安装
 

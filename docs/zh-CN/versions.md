@@ -41,7 +41,7 @@ vfox 会把这个列表缓存 12 小时（`vfox config --list` 里的 `cache.ava
 vfox install golang@1.24.0
 ```
 
-vfox 从 go.dev 下载压缩包，或者从 [`VFOX_GOLANG_MIRROR`](mirror.md) 指定的镜像下载，并按 go.dev 列出的 SHA-256 校验。输出里能看到摘要：
+vfox 从 go.dev 下载压缩包，或者从 [`VFOX_GOLANG_MIRROR`](mirror.md) 指定的镜像下载，并按 go.dev 列出的校验和校验（SHA-256，以及 1.2.2–1.5.2 和 1.6beta1 等早期归档版本的 SHA-1）。输出里能看到摘要：
 
 ```
 Verifying checksum dea9ca38a0b852a74e81c26134671af7c0fbe65d81b0dc1c5bfe22cf7d4c8858...
