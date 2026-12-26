@@ -125,7 +125,7 @@ local DIGESTS = {
     go1_20 = "5a9ebcc65c1cce56e0d2dc616aff4c4cedcfbda8cc6f0288cc08cda3b18dcbf1",
 }
 
-case("Available lists the stable releases first, then the release candidate and the archive", function()
+case("Available lists each current stable release once, then the release candidate and the archive", function()
     setup("linux", "amd64")
     local listed = plugin:Available({})
     local want = {
