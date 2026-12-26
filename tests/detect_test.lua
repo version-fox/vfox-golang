@@ -45,9 +45,12 @@ local fakeChildren = {
     [FIX .. "/localappdata/mise/installs/go/1.20.0/bin"] = { "go.exe" },
 }
 local seenCommands = {}
+local function quotedPath(command)
+    return command:match('^ls %-1 "(.*)" 2>/dev/null$') or command:match('^dir /b "(.*)" 2>nul$')
+end
 io.popen = function(command)
     seenCommands[#seenCommands + 1] = command
-    local dir = command:match('^ls %-1 "(.-)"') or command:match('^dir /b "(.-)"')
+    local dir = quotedPath(command)
     local names = (dir and fakeChildren[dir]) or {}
     local i = 0
     return {
@@ -108,6 +111,43 @@ for key in pairs(found) do
     assert(key:find("broken", 1, true) == nil, "broken fixture reported: " .. key)
 end
 assert(seenCommands[1]:sub(1, 7) == 'ls -1 "', "linux must list directories with ls")
+
+-- The io.popen stub records this shell-looking name without executing it.
+-- Verify that detection still finds it and escapes every special character.
+local maliciousName = "go1.22.4-$(touch marker)" .. "\\" .. '"' .. string.char(96)
+local maliciousPath = FIX .. "/home/sdk/" .. maliciousName
+local escapedName = "go1.22.4-\\$(touch marker)" .. string.rep("\\", 3) .. '"' .. "\\" .. string.char(96)
+local escapedPath = FIX .. "/home/sdk/" .. escapedName
+local expectedCommand = 'ls -1 "' .. escapedPath .. '/bin" 2>/dev/null'
+fakeChildren[FIX .. "/home/sdk"] = { maliciousName }
+fakeChildren[escapedPath .. "/bin"] = { "go" }
+local realOpen = io.open
+io.open = function(path, mode)
+    if path == maliciousPath .. "/VERSION" then
+        return {
+            read = function()
+                return "go1.22.4"
+            end,
+            close = function() end,
+        }
+    end
+    return realOpen(path, mode)
+end
+fakeEnv = {
+    HOME = FIX .. "/home",
+    MISE_DATA_DIR = FIX .. "/missing-mise",
+    ASDF_DATA_DIR = FIX .. "/missing-asdf",
+}
+local maliciousFound = detect()
+io.open = realOpen
+expect(maliciousFound, "1.22.4", maliciousPath)
+local escapedCommandFound = false
+for _, command in ipairs(seenCommands) do
+    if command == expectedCommand then
+        escapedCommandFound = true
+    end
+end
+assert(escapedCommandFound, "unsafe characters in a directory path must be escaped for the shell")
 
 RUNTIME.osType = "windows"
 fakeEnv = {

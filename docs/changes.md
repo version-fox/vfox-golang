@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## Unreleased
+
+- `vfox link --detect golang` safely handles installation paths with shell-special characters, including `$`, backticks, quotes and backslashes. It no longer interprets a directory name as shell syntax (issue #31).
+
 ## 0.4.3 (2026-11-10)
 
 - A Go that another tool installed can be adopted instead of downloaded again. `vfox link --detect golang` finds the installations of mise, asdf, goenv, gvm, Homebrew, the official installer, the system package manager and Scoop, and the Go that `GOROOT` points at, and registers the one you choose; nothing is downloaded or copied. Before, every installation had to be linked by hand with its directory. Needs vfox 1.1.0 or later, which is where `vfox link` comes from. See [versions.md](versions.md#an-installation-that-is-already-there) ([#26](https://github.com/version-fox/vfox-golang/pull/26)).
