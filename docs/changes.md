@@ -9,6 +9,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 The newest release at the time of writing is 0.4.3, and `main` is ahead of it by everything under “Unreleased”.
 
 - On Linux and macOS, `vfox link --detect golang` safely handles installation paths with shell-special characters, including `$`, backticks, quotes and backslashes. The POSIX shell listing no longer treats these directory names as shell syntax (issue #31).
+- `vfox search golang` now lists release candidates and betas while they are in the “Unstable version” section of go.dev. Install one by its full name, such as `vfox install golang@1.28rc1`. `latest` still selects the newest stable release (issue #33).
 
 ## 0.4.3 (2026-11-10)
 

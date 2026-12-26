@@ -4,7 +4,7 @@
 
 ## 搜索
 
-`vfox search golang` 会列出 go.dev 为你的平台提供压缩包的所有版本，最新的在前：
+`vfox search golang` 会列出 go.dev 为你的平台提供压缩包的所有版本，当前稳定版排在最前面。
 
 ```
 Available versions:
@@ -16,7 +16,9 @@ Available versions:
  ...
 ```
 
-`(stable)` 标记 go.dev 在下载页上展示的两个受支持系列各自的最新版本。其余版本来自 go.dev 的历史版本列表，没有标注。这个列表里也有候选版本和 beta 版本（`1.27rc3`、`1.5beta2`）。
+`(stable)` 标记 go.dev 支持的两个系列各自的最新版本。历史版本没有标注，其中也包括以前的候选版本和 beta 版本（`1.27rc3`、`1.5beta2`）。
+
+**未发布。** go.dev 的“Unstable version”一节里的候选版本和 beta 版本排在稳定版之后、历史版本之前。用完整版本名即可安装。`latest` 仍选择最新的稳定版。
 
 vfox 会把这个列表缓存 12 小时（`vfox config --list` 里的 `cache.availableHookDuration`），文件是 `~/.vfox` 下的 `plugin/golang/.available.cache`，所以最近几个小时发布的版本可能还不在里面。`vfox install` 自己去问 go.dev，所以照样能找到。删除这个文件，`vfox search` 就会重新去问。
 
