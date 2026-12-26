@@ -51,13 +51,13 @@ Both are filtered by `RUNTIME.osType` and `RUNTIME.archType`; the page names the
 
 Both go through `fetch`, which makes a request again when it fails or gets a status of 500 or more, up to `ATTEMPTS` (3) in all. Any other status that is not 200 fails at once, and a page that was had is not asked for again when the other one is. The error is the last failure, with `(after 3 attempts)` when there was more than one. The http module of vfox does not try again and ends a TLS handshake after 10 seconds, so without this a connection that is slow only the first time, such as the first one through a local proxy, stops the command, and the same command works when run again.
 
-`PreInstall` takes `latest`, or the entry whose version is equal to the one the user typed. It returns `version`, `url`, `note` and the `sha256` of the entry.
+`PreInstall` takes `latest`, or the entry whose version is equal to the one the user typed. It returns `version`, `url`, `note` and the checksum of the entry (`sha1` when it is 40 characters long, otherwise `sha256`).
 
 ## Contracts
 
 A few that cost time to find:
 
-- vfox hashes the download with the algorithm of the key the hook returns and compares the hex digest to the value as it is, so the `sha256` of go.dev goes in as it comes. Without one vfox prints `WARNING: Checksum is not provided, skip verify...` and goes on, which is why the e2e suite looks for `Verifying checksum`.
+- vfox hashes the download with the algorithm of the key the hook returns and compares the hex digest to the value as it is, so the checksum of go.dev goes in as it comes (`sha1` for 40-character legacy digests such as 1.4.3, `sha256` otherwise). Without one vfox prints `WARNING: Checksum is not provided, skip verify...` and goes on, which is why the e2e suite looks for `Verifying checksum`.
 - `version` becomes the name of the install: the directory is `v-<version>` and `vfox list` shows it. Go 1.20 and before call the first release of a line `1.20`, and the plugin keeps that.
 - `PreInstall` fails with an error for a version it finds no release of. An empty result would do worse: vfox 1.0.13 takes it for an install, prints `Install golang@ success!`, exits with 0 and installs nothing, which is what plugin 0.4.1 and before did.
 - `EnvKeys` does not read `GOPATH` of the environment: vfox exports one for the release selected before, and reading it would keep the old packages. `VFOX_GOLANG_GOPATH` is the one input, see [gopath.md](gopath.md).
