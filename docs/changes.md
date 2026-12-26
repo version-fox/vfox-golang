@@ -9,6 +9,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 The newest release at the time of writing is 0.4.3, and `main` is ahead of it by everything under “Unreleased”.
 
 - On Linux and macOS, `vfox link --detect golang` safely handles installation paths with shell-special characters, including `$`, backticks, quotes and backslashes. The POSIX shell listing no longer treats these directory names as shell syntax (issue #31).
+- Older archived Go releases whose go.dev checksum is a 40-character SHA-1 digest (such as `1.4.3`, `1.5.2` and `1.6beta1`) now pass `sha1` instead of `sha256` from `PreInstall`. Release 0.4.3 returned those digests as `sha256`, so `vfox install` stopped with `Checksum error`. See [versions.md](versions.md#installing) ([#34](https://github.com/version-fox/vfox-golang/issues/34), [#38](https://github.com/version-fox/vfox-golang/pull/38)).
 
 ## 0.4.3 (2026-11-10)
 

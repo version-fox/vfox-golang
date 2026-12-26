@@ -41,7 +41,7 @@ The plugin compares what you write with the names in the list, letter for letter
 vfox install golang@1.24.0
 ```
 
-vfox downloads the archive from go.dev, or from the mirror that [`VFOX_GOLANG_MIRROR`](mirror.md) names, and checks it against the SHA-256 that go.dev lists for it. Look for the digest in the output:
+vfox downloads the archive from go.dev, or from the mirror that [`VFOX_GOLANG_MIRROR`](mirror.md) names, and checks it against the checksum that go.dev lists for it (SHA-256, or SHA-1 for older archived releases such as 1.2.2–1.5.2 and 1.6beta1). Look for the digest in the output:
 
 ```
 Verifying checksum dea9ca38a0b852a74e81c26134671af7c0fbe65d81b0dc1c5bfe22cf7d4c8858...
