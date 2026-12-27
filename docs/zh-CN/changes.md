@@ -8,6 +8,7 @@
 
 截至目前，最新发布版本是 0.4.3；`main` 比它更新的内容都列在“未发布”下。
 
+- `vfox link --detect golang` 现在能找到由系统包管理器安装、在 `VERSION` 里带有 Red Hat 构建信息的 Go。见 [versions.md](versions.md#已经装好的-go)（[#35](https://github.com/version-fox/vfox-golang/issues/35)）。
 - 在 Linux 和 macOS 上，`vfox link --detect golang` 现在能安全处理包含 `$`、反引号、引号和反斜杠等 shell 特殊字符的安装路径。POSIX shell 的目录列表命令不再把这些目录名当作 shell 语法解释（问题 #31）。
 - go.dev 给出 40 位 SHA-1 校验和的早期归档 Go 版本（例如 `1.4.3`、`1.5.2` 和 `1.6beta1`）现在在 `PreInstall` 中以 `sha1` 而不是 `sha256` 返回摘要。0.4.3 把这些摘要当作 `sha256` 返回，导致 `vfox install` 以 `Checksum error` 失败。见 [versions.md](versions.md#安装)（[#34](https://github.com/version-fox/vfox-golang/issues/34)，[#38](https://github.com/version-fox/vfox-golang/pull/38)）。
 - `vfox search golang` 现在也列出 go.dev 的“Unstable version”一节里的候选版本和 beta 版本。用完整版本名即可安装，例如 `vfox install golang@1.28rc1`。`latest` 仍选择最新的稳定版（问题 #33）。
