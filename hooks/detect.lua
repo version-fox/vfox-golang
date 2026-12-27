@@ -82,6 +82,8 @@ local function readVersionFile(dir)
         return nil
     end
     line = trim(line):gsub("^go", "", 1)
+    -- A packaged Go can append a build label, as in "go1.27.5 (Red Hat 1.27.5-1.el9_9)".
+    line = line:match("^(%d%S*)%s+%([^()]+%)$") or line
     if line ~= "" and line ~= "latest" and line:match("^[A-Za-z0-9][A-Za-z0-9._+%-]*$") then
         return line
     end

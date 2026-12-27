@@ -30,12 +30,14 @@ end
 
 local FIX = (RUNTIME.pluginDirPath:gsub("\\", "/")) .. "/tests/fixtures/detect"
 local fakeChildren = {
-    [FIX .. "/mise/installs/go"] = { "1.21.5", "broken-noversion", "broken-nobinary" },
+    [FIX .. "/mise/installs/go"] = { "1.21.5", "broken-noversion", "broken-nobinary", "broken-version" },
     [FIX .. "/mise/installs/go/1.21.5/bin"] = { "go" },
     [FIX .. "/mise/installs/go/broken-noversion/bin"] = { "go" },
+    [FIX .. "/mise/installs/go/broken-version/bin"] = { "go" },
     [FIX .. "/asdf/installs/golang"] = { "1.22.0" },
     [FIX .. "/asdf/installs/golang/1.22.0/go/bin"] = { "go" },
     [FIX .. "/official/bin"] = { "go" },
+    [FIX .. "/redhat/bin"] = { "go" },
     [FIX .. "/home/sdk"] = { "go1.22.2" },
     [FIX .. "/home/sdk/go1.22.2/bin"] = { "go" },
     [FIX .. "/home/.goenv/versions"] = { "1.21.0" },
@@ -116,6 +118,10 @@ for key in pairs(found) do
     assert(key:find("broken", 1, true) == nil, "broken fixture reported: " .. key)
 end
 assert(seenCommands[1]:sub(1, 7) == 'ls -1 "', "linux must list directories with ls")
+
+-- The Rocky Linux Go package appends the Red Hat build to the release.
+fakeEnv.GOROOT = FIX .. "/redhat"
+expect(detect(), "1.27.5", FIX .. "/redhat")
 
 -- The io.popen stub records this shell-looking name without executing it.
 -- Verify that detection still finds it and escapes every special character.

@@ -88,6 +88,8 @@ vfox link golang@1.23.1 /path/to/goroot
 
 The directory has to be the `GOROOT`: the one with `bin/go` in it and a `VERSION` file naming the release.
 
+Unreleased: `vfox link --detect golang` now recognizes a release followed by a build label in `VERSION`. For example, it lists Rocky Linux’s `go1.27.5 (Red Hat 1.27.5-1.el9_9)` as `1.27.5`. Release 0.4.3 skips that installation.
+
 ## Platforms
 
 The plugin lists the releases that go.dev has an archive of for the platform vfox runs on: Linux, macOS and Windows. A release older than the first one for a platform is not listed. On 2026-11-04 `vfox search golang` listed:

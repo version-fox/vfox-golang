@@ -88,6 +88,8 @@ vfox link golang@1.23.1 /path/to/goroot
 
 这个目录必须是 `GOROOT`：里面有 `bin/go`，还有写明版本名的 `VERSION` 文件。
 
+未发布：`vfox link --detect golang` 现在能识别 `VERSION` 中带有发行版构建信息的 Go。例如，Rocky Linux 的 `go1.27.5 (Red Hat 1.27.5-1.el9_9)` 会列为 `1.27.5`。0.4.3 会跳过这个安装目录。
+
 ## 平台
 
 插件列出的是 go.dev 为 vfox 所在平台提供压缩包的版本：Linux、macOS 和 Windows。早于某个平台的第一个版本的，不会列出。2026-11-04 那天，`vfox search golang` 列出的数量：
