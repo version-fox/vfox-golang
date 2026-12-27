@@ -192,5 +192,17 @@ for _, hint in ipairs(PLUGIN.shadowHints) do
     hintsByMatch[hint.match] = hint.message
 end
 assert(hintsByMatch["mise"] and hintsByMatch["mise"]:find("vfox link", 1, true), "mise hint missing")
-assert(hintsByMatch["asdf"], "asdf hint missing")
+assert(hintsByMatch["asdf"] and hintsByMatch["asdf"]:find("vfox link", 1, true), "asdf hint missing")
 assert(hintsByMatch["homebrew"], "homebrew hint missing")
+
+-- Both managers can have several versions installed. The manual link
+-- needs the plugin name as well as the version.
+local commands = {
+    mise = "mise uninstall --all go",
+    asdf = "asdf uninstall golang <version>",
+    ["/usr/local/bin"] = "vfox link golang@<version> <path>",
+}
+for match, command in pairs(commands) do
+    local hint = hintsByMatch[match]
+    assert(hint and hint:find("`" .. command .. "`", 1, true), match .. " hint missing " .. command)
+end

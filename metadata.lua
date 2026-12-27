@@ -60,11 +60,11 @@ NOTE:
 PLUGIN.shadowHints = {
     {
         match = "mise",
-        message = "mise provides its own Go. `mise uninstall go` (or removing go from mise.toml) hands `go` back to vfox; `vfox link --detect golang` adopts mise's Go instead.",
+        message = "mise's Go comes first. Put vfox first in PATH or adopt mise's Go with `vfox link --detect golang`. To remove all Go versions installed by mise, use `mise uninstall --all go`.",
     },
     {
         match = "asdf",
-        message = "asdf provides its own Go through shims. `asdf uninstall golang` hands `go` back to vfox; `vfox link --detect golang` adopts asdf's Go instead.",
+        message = "An asdf shim comes first. Put vfox first in PATH or adopt asdf's Go with `vfox link --detect golang`. To remove the shim, run `asdf uninstall golang <version>` for each installed version.",
     },
     {
         match = "homebrew",
@@ -72,7 +72,7 @@ PLUGIN.shadowHints = {
     },
     {
         match = "/usr/local/bin",
-        message = "Another Go in /usr/local/bin (Homebrew on Intel, or a manual symlink) comes first. Remove it, or adopt that installation with `vfox link <version> <path>`.",
+        message = "Another Go in /usr/local/bin (Homebrew on Intel, or a manual symlink) comes first. Put vfox first in PATH or adopt that installation with `vfox link golang@<version> <path>`, using the Go root directory as the path.",
     },
     {
         match = "/usr/local/go",
