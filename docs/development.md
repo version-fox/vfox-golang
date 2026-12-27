@@ -45,7 +45,7 @@ vfox loads `metadata.lua`, calls a hook when a command needs it, and puts `PLUGI
 `getReleases` in `lib/utils.lua` makes two requests and joins the answers, the first one first:
 
 1. `https://go.dev/dl/?mode=json` lists the current releases, with the file name and the SHA-256 of each archive. Those are noted `stable`. They come first, so `latest` is the first entry.
-2. `https://go.dev/dl/` is the page of all releases. The plugin reads the tables under `div#archive` with the HTML library of vfox, and takes the rows of kind `Archive` for the operating system and the CPU of `RUNTIME`.
+2. `https://go.dev/dl/` is the page of all releases. The plugin reads each `div.toggle` with a Go version ID, both in the unstable section and under `div#archive`. The stable releases use `toggleVisible` and are already in the JSON. Only rows of kind `Archive` for the operating system and CPU of `RUNTIME` are kept.
 
 Both are filtered by `RUNTIME.osType` and `RUNTIME.archType`; the page names them differently (`macOS`, `x86-64`, `ARM64`), which `getOsTypeAndArch` translates. A mirror (`VFOX_GOLANG_MIRROR`) replaces only the address in front of the file name, and the two requests do not change.
 
