@@ -43,15 +43,31 @@ local function jsonEscape(kind, digits)
     end
 end
 
-local function pathValue(value)
-    local single = value:match("^'(.*)'")
-    if single then
-        return single:gsub("''", "'")
+-- Skip doubled apostrophes and backslash escapes before looking for the
+-- closing quote. The comment after the value may contain more quotes.
+local function quotedPath(value, quote)
+    local i = 2
+    while i <= #value do
+        local c = value:sub(i, i)
+        if (quote == '"' and c == "\\") or (quote == "'" and value:sub(i, i + 1) == "''") then
+            i = i + 2
+        elseif c == quote then
+            if quote == "'" then
+                local single = value:sub(2, i - 1)
+                return single:gsub("''", "'")
+            end
+            local encoded = value:sub(1, i):gsub("\\(.)(%x*)", jsonEscape)
+            return json.decode(encoded)
+        else
+            i = i + 1
+        end
     end
-    local double = value:match('^(".*")')
-    if double then
-        local encoded = double:gsub("\\(.)(%x*)", jsonEscape)
-        return json.decode(encoded)
+end
+
+local function pathValue(value)
+    local quote = value:sub(1, 1)
+    if quote == "'" or quote == '"' then
+        return quotedPath(value, quote)
     end
     local plain = value:gsub("%s+#.*", ""):gsub("%s+$", "")
     if not plain:match("^#") and plain ~= "~" and plain ~= "null" and plain ~= "Null" and plain ~= "NULL" then

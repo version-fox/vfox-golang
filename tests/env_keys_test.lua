@@ -107,6 +107,11 @@ end
 -- Use a version with no receipt in the default cache, so falling back cannot pass the test.
 for _, pair in ipairs({
     { "'/Sam''s tools'", "/Sam's tools" },
+    { [['/path/sdks' # Bob's disk]], "/path/sdks" },
+    { [["/path/sdks" # the "big" disk]], "/path/sdks" },
+    { [['/Bob''s #1' # Bob's disk]], "/Bob's #1" },
+    { [["/a \"quoted\" #1" # the "big" disk]], '/a "quoted" #1' },
+    { [["D:\\SDKs\\" # "current"]], "D:/SDKs" },
     { "/my tools # local", "/my tools" },
     { '"null"', "null" },
     { [["/tools \U0001F680abc"]], "/tools 🚀abc" },
