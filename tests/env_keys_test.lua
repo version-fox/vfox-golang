@@ -83,6 +83,20 @@ check("linux", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" }, "1.24.0")
 -- A linked Go may be read-only. Keep the SDK on PATH and put packages under the user's home.
 files[receipt] = '{"origin":"linked"}'
 check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
+-- A user setting overrides shared storage. Ignore a stale receipt at the old location.
+files["/shared root/config.yaml"] = "storage:\n    sdkPath: /shared SDKs\n"
+check("linux", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" }, "linked")
+files["/shared SDKs/golang/v-linked/.vfox-receipt.json"] = files[receipt]
+check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
+files["/home/me/.vfox/config.yaml"] = "storage:\n  sdkPath: '/my SDKs/' # local\n"
+check("linux", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" }, "linked")
+files["/my SDKs/golang/v-linked/.vfox-receipt.json"] = files[receipt]
+check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
+files["/home/me/.vfox/config.yaml"] = 'storage:\n  sdkPath: ""\nother:\n  sdkPath: /ignore\n'
+check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
+files["/home/me/.vfox/config.yaml"] = nil
+files["/shared root/config.yaml"] = nil
+
 env.HOME = "/home/me/"
 check("darwin", "", "/home/me/go", { "/home/me/go/bin" }, "linked")
 check("linux", "/custom", "/custom", { "/custom/bin" }, "linked")
@@ -97,6 +111,16 @@ local windowsReceipt = "D:/shared root/cache/golang/v-linked/.vfox-receipt.json"
 files["D:/shared root/cache/golang/v-1.24.0/.vfox-receipt.json"] = '{"origin":"installed"}'
 files[windowsReceipt] = '{"origin":"linked"}'
 check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" }, "linked", root)
+-- The global link may not exist yet on a first use, including in an older vfox home.
+local legacy = "C:\\Users\\Me\\.version-fox\\sdks\\golang"
+check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" }, "linked", legacy)
+files["C:/Users/Me/.version-fox/config.yaml"] = "storage:\r\n    sdkPath: D:\\My SDKs\r\n"
+files["D:/My SDKs/golang/v-moved/.vfox-receipt.json"] = files[windowsReceipt]
+check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" }, "moved", legacy)
+files["C:/Users/Me/.version-fox/config.yaml"] = 'storage:\n  sdkPath: "D:\\\\My SDKs"\n'
+check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" }, "moved", legacy)
+files["C:/Users/Me/.version-fox/config.yaml"] = nil
+
 files[root .. "/bin/go.exe"] = true
 check("windows", nil, packages, { packages .. "/bin" }, "1.24.0", root)
 files[packages .. "/bin"] = true

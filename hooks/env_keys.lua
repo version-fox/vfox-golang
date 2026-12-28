@@ -14,10 +14,55 @@
 
 local json = require("json")
 
+local function readFile(path)
+    local file = io.open(path, "r")
+    if not file then
+        return nil
+    end
+    local data = file:read("*a")
+    file:close()
+    return data
+end
+
+-- EnvKeys does not expose the install root. Read the storage block emitted
+-- by vfox config and vfox migrate. Ignore sdkPath keys in other sections.
+local function sdkPath(config)
+    local storage = false
+    for line in config:gmatch("[^\r\n]+") do
+        if line:match("^[^%s#]") then
+            storage = line:match("^storage:") ~= nil
+        elseif storage then
+            local value = line:match("^%s+sdkPath:%s+(.+)")
+            if value then
+                local single = value:match("^'(.*)'")
+                local double = value:match('^"(.*)"')
+                local path = single and single:gsub("''", "'")
+                    or double and double:gsub("\\\\", "\\")
+                    or value:gsub("%s+#.*", ""):gsub("%s+$", "")
+                if path ~= "" then
+                    return path:gsub("\\", "/"):gsub("/+$", "")
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local function installRoot(shared, home)
+    -- vfox prefers the legacy user directory. User settings override shared settings.
+    local base = home:gsub("\\", "/"):gsub("/+$", "")
+    local user = readFile(base .. "/.version-fox/config.yaml") or readFile(base .. "/.vfox/config.yaml")
+    local configured = user and sdkPath(user)
+    if not configured and shared ~= base .. "/.vfox" and shared ~= base .. "/.version-fox" then
+        configured = sdkPath(readFile(shared .. "/config.yaml") or "")
+    end
+    return configured or shared .. "/cache"
+end
+
 -- vfox asks for the Windows registry environment before switching sdks/golang,
 -- then asks about the previous version after switching. Read the requested
--- version's receipt in the shared root that holds the plugin and the cache.
-local function isLinked(ctx)
+-- version's receipt even if the global link still names a different version.
+local function isLinked(ctx, home)
     local version = ctx.main and ctx.main.version
     if not RUNTIME.pluginDirPath or not version or not version:match("^[%w._+-]+$") then
         return false
@@ -26,13 +71,11 @@ local function isLinked(ctx)
     if not root then
         return false
     end
-    local path = root .. "/cache/" .. name:lower() .. "/v-" .. version .. "/.vfox-receipt.json"
-    local file = io.open(path, "r")
-    if not file then
+    local path = installRoot(root, home) .. "/" .. name:lower() .. "/v-" .. version .. "/.vfox-receipt.json"
+    local data = readFile(path)
+    if not data then
         return false
     end
-    local data = file:read("*a")
-    file:close()
     local ok, receipt = pcall(json.decode, data)
     if not ok or type(receipt) ~= "table" or receipt.origin ~= "linked" then
         return false
@@ -53,11 +96,9 @@ local function isLinked(ctx)
 end
 
 local function defaultGopath(ctx)
-    if isLinked(ctx) then
-        local home = os.getenv(RUNTIME.osType == "windows" and "USERPROFILE" or "HOME")
-        if home and home ~= "" then
-            return home:gsub("[/\\]+$", "") .. "/go"
-        end
+    local home = os.getenv(RUNTIME.osType == "windows" and "USERPROFILE" or "HOME")
+    if home and home ~= "" and isLinked(ctx, home) then
+        return home:gsub("[/\\]+$", "") .. "/go"
     end
     return ctx.path .. "/packages"
 end
