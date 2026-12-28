@@ -191,6 +191,22 @@ for _, hint in ipairs(PLUGIN.shadowHints) do
     assert(type(hint.message) == "string" and hint.message ~= "", "hint message missing")
     hintsByMatch[hint.match] = hint.message
 end
-assert(hintsByMatch["mise"] and hintsByMatch["mise"]:find("vfox link", 1, true), "mise hint missing")
-assert(hintsByMatch["asdf"], "asdf hint missing")
+for _, manager in ipairs({ "mise", "asdf" }) do
+    local hint = hintsByMatch[manager]
+    assert(hint and hint:find("`vfox link --detect golang`", 1, true), manager .. " link hint missing")
+end
 assert(hintsByMatch["homebrew"], "homebrew hint missing")
+
+-- Both managers can have several versions installed. The manual link
+-- needs the plugin name as well as the version.
+local commands = {
+    mise = "mise uninstall --all go",
+    asdf = "asdf uninstall golang <version>",
+    ["/usr/local/bin"] = "vfox link golang@<version> <path>",
+}
+for match, command in pairs(commands) do
+    local hint = hintsByMatch[match]
+    assert(hint and hint:find("`" .. command .. "`", 1, true), match .. " hint missing " .. command)
+    -- Linking an installation leaves the shadowing executable first in PATH.
+    assert(hint:find("Put vfox first in PATH.", 1, true), match .. " hint must give a separate PATH instruction")
+end
