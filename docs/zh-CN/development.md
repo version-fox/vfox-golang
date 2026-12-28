@@ -60,7 +60,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 - vfox 用 hook 返回的键所对应的算法对下载的文件做哈希，并把十六进制摘要与值原样比较，所以 go.dev 的校验和原样放进去（1.4.3 等 40 位早期摘要用 `sha1`，其余用 `sha256`）。没有校验和时，vfox 会打印 `WARNING: Checksum is not provided, skip verify...` 然后继续，所以 e2e 套件要找的是 `Verifying checksum`。
 - `version` 会成为安装的名字：目录是 `v-<version>`，`vfox list` 也显示它。Go 1.20 及更早的版本把一个系列的第一个版本叫 `1.20`，插件照原样保留。
 - 找不到版本时，`PreInstall` 要用 error 报错。返回空结果更糟：vfox 1.0.13 会把它当成一次安装，打印 `Install golang@ success!`、以 0 退出，却什么也没装，0.4.1 及之前的插件就是这样。
-- `EnvKeys` 不读环境里的 `GOPATH`：vfox 会为之前选中的版本导出一个，读它就会沿用旧的包。唯一的输入是 `VFOX_GOLANG_GOPATH`，见 [gopath.md](gopath.md)。
+- `EnvKeys` 不读环境里的 `GOPATH`：vfox 会为之前选中的版本导出一个，读它就会沿用旧的包。`VFOX_GOLANG_GOPATH` 可以覆盖插件安装和通过链接接入的版本的默认设置，见 [gopath.md](gopath.md)。
 - `Detect` 只靠读文件来认出一个安装：`GOROOT` 里的 `VERSION` 文件给出版本（`go1.23.0` 就是 `1.23.0`），`bin/go`（Windows 上是 `bin/go.exe`）证明它能运行。它返回的是 `GOROOT` 目录，也就是 `EnvKeys` 所要的那个目录，所以 `vfox link` 可以直接认领。两者缺其一的目录会被跳过，vfox 链不上的版本名也会被跳过。这个 hook 是可选的，需要 vfox 1.1.0 或更高版本：老 vfox 根本不会加载这个文件，所以 `minRuntimeVersion` 保持不动。
 - `metadata.lua` 里的 `shadowHints` 解释了挡住插件的 `go` 的那些常见安装。找“挡住”这件事是 vfox 自己做的，每次 `vfox use` 和 `vfox doctor` 都会做；插件只匹配路径、附上建议。老 vfox 会忽略这个字段。
 - vfox 把 `Available` 的结果缓存 12 小时，存在 `plugin/golang/.available.cache`。`PreInstall` 不缓存。

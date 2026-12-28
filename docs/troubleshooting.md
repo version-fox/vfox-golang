@@ -49,7 +49,7 @@ vfox keeps the answer of `vfox search golang` for 12 hours. `vfox install` does 
 | --- | --- |
 | a release | `~/.vfox/cache/golang/v-1.24.0/golang-1.24.0` |
 | the release that is selected | `~/.vfox/sdks/golang`, a link to the one above, and `GOROOT` |
-| the packages and commands of the release | `packages` and `packages/bin` inside the release, unless [`VFOX_GOLANG_GOPATH`](gopath.md) is set |
+| the packages and commands of the release | run `go env GOPATH` to find the [workspace](gopath.md) for the selected Go. Commands go in its `bin` directory |
 | the plugin | `~/.vfox/plugin/golang` |
 
 `VFOX_HOME` moves `plugin` and `cache`, the plugin and the releases. `sdks`, where the link of the selected release is, stays in `~/.vfox`, and so do `config.yaml` and `tmp` (vfox 1.0.13). The directory `VFOX_HOME` names has to exist before `vfox add`. A space in the path does no harm. Release 0.4.1 and before create the `packages/bin` directory in the wrong place for one. On Windows that holds from vfox 1.0.13 on, see [Known gaps](development.md#known-gaps).

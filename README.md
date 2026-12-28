@@ -4,7 +4,7 @@
 
 Golang plugin for [vfox](https://vfox.dev/).
 
-It installs the releases of Go that [go.dev/dl](https://go.dev/dl/) lists for your platform, and checks each download against the checksum that go.dev publishes (SHA-256, or SHA-1 for older archived releases such as 1.2.2–1.5.2 and 1.6beta1). Every release gets its own `GOROOT`, `GOPATH` and `PATH` entries.
+It installs the releases of Go that [go.dev/dl](https://go.dev/dl/) lists for your platform, and checks each download against the checksum that go.dev publishes (SHA-256, or SHA-1 for older archived releases such as 1.2.2–1.5.2 and 1.6beta1). Each release it installs gets its own `GOROOT`, `GOPATH` and `PATH` entries.
 
 ## Install
 
@@ -41,7 +41,7 @@ For the release that is selected the plugin sets:
 | Variable | Value |
 | --- | --- |
 | `GOROOT` | the directory of the release |
-| `GOPATH` | `packages` inside that directory, so every release keeps its own packages |
+| `GOPATH` | `packages` inside that directory for plugin installs, usually `~/go` for a linked Go |
 | `PATH` | `bin` of the release, and `bin` of the `GOPATH`, where `go install` puts commands |
 
 See [docs/gopath.md](docs/gopath.md).
@@ -59,13 +59,13 @@ vfox install golang@1.24.0
 
 ## Shared or custom GOPATH
 
-By default each release has its own `GOPATH` under its installation directory. Set `VFOX_GOLANG_GOPATH` before activating vfox to share packages and installed commands across releases:
+Set `VFOX_GOLANG_GOPATH` before activating vfox to share packages and installed commands across releases:
 
 ```bash
 export VFOX_GOLANG_GOPATH="$HOME/go"
 ```
 
-On PowerShell, use `$env:VFOX_GOLANG_GOPATH = "$HOME\go"` before activation. Several paths are separated by `:` on Unix or `;` on Windows, and the `bin` directory of each is added to the `PATH`. Packages that are already there are not moved; Go creates directories as it needs them. Unset the variable to return to a `GOPATH` for each release. The plugin deliberately does not inherit `GOPATH` from the environment, which may point to a previously selected vfox Go release. See [docs/gopath.md](docs/gopath.md).
+On PowerShell, use `$env:VFOX_GOLANG_GOPATH = "$HOME\go"` before activation. Several paths are separated by `:` on Unix or `;` on Windows, and the `bin` directory of each is added to the `PATH`. Packages that are already there are not moved; Go creates directories as it needs them. Unset the variable to restore the default for the selected Go. The plugin deliberately does not inherit `GOPATH` from the environment, which may point to a previously selected vfox Go release. See [docs/gopath.md](docs/gopath.md).
 
 ## A Go that is already installed
 

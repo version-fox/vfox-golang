@@ -8,6 +8,7 @@
 
 截至目前，最新发布版本是 0.4.3；`main` 比它更新的内容都列在“未发布”下。
 
+- 用 `vfox link` 接入的 Go 如果没有 `packages/bin`，现在默认使用 `~/go`。即使安装目录是只读的，也可以运行 `go install` 和构建带依赖的项目。见 [gopath.md](gopath.md)（[#32](https://github.com/version-fox/vfox-golang/issues/32)）。
 - 当 asdf、mise 或 `/usr/local/bin` 里的 Go 在 `PATH` 中排在前面时，`vfox use` 和 `vfox doctor` 给出的命令现在会带上所需的版本参数和选项（[#36](https://github.com/version-fox/vfox-golang/issues/36)）。
 - `vfox link --detect golang` 现在能找到由系统包管理器安装、在 `VERSION` 里带有 Red Hat 构建信息的 Go。见 [versions.md](versions.md#已经装好的-go)（[#35](https://github.com/version-fox/vfox-golang/issues/35)）。
 - 在 Linux 和 macOS 上，`vfox link --detect golang` 现在能安全处理包含 `$`、反引号、引号和反斜杠等 shell 特殊字符的安装路径。POSIX shell 的目录列表命令不再把这些目录名当作 shell 语法解释（问题 #31）。

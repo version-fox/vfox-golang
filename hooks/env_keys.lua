@@ -12,6 +12,29 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
+local function exists(path)
+    local handle = io.open(path, "r")
+    if handle == nil then
+        return false
+    end
+    handle:close()
+    return true
+end
+
+local function defaultGopath(root)
+    local packages = root .. "/packages"
+    local windows = RUNTIME.osType == "windows"
+    -- PostInstall creates packages/bin. A Go adopted with vfox link may be read-only and lack that directory.
+    -- Check for Go itself before adding the user's bin, or commands there can make an empty link target look valid.
+    if not exists(packages .. "/bin") and exists(root .. (windows and "/bin/go.exe" or "/bin/go")) then
+        local home = os.getenv(windows and "USERPROFILE" or "HOME")
+        if home and home ~= "" then
+            return home:gsub("[/\\]+$", "") .. "/go"
+        end
+    end
+    return packages
+end
+
 --- @class EnvKeysContext
 --- @field path string SDK installation directory
 
@@ -24,7 +47,7 @@ function PLUGIN:EnvKeys(ctx)
     -- Do not inherit GOPATH: it may have been exported by a previous vfox SDK.
     local gopath = os.getenv("VFOX_GOLANG_GOPATH")
     if gopath == nil or gopath == "" then
-        gopath = mainPath .. "/packages"
+        gopath = defaultGopath(mainPath)
     end
     local result = {
         {

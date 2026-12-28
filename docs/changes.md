@@ -8,6 +8,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 The newest release at the time of writing is 0.4.3, and `main` is ahead of it by everything under “Unreleased”.
 
+- A Go adopted with `vfox link` that lacks `packages/bin` now uses `~/go` by default. This lets `go install` and builds with dependencies work even when the installation is read-only. See [gopath.md](gopath.md) ([#32](https://github.com/version-fox/vfox-golang/issues/32)).
 - When a Go from asdf, mise or `/usr/local/bin` comes first in `PATH`, `vfox use` and `vfox doctor` now show the version arguments and flags the suggested commands need ([#36](https://github.com/version-fox/vfox-golang/issues/36)).
 - `vfox link --detect golang` now finds Go installations with a Red Hat build label in `VERSION`. See [versions.md](versions.md#an-installation-that-is-already-there) ([#35](https://github.com/version-fox/vfox-golang/issues/35)).
 - On Linux and macOS, `vfox link --detect golang` safely handles installation paths with shell-special characters, including `$`, backticks, quotes and backslashes. The POSIX shell listing no longer treats these directory names as shell syntax (issue #31).
