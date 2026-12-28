@@ -22,9 +22,9 @@ $ go env GOROOT GOPATH
 
 ## An existing Go adopted with vfox link
 
-A system installation such as `/usr/local/go` may be read-only. If the installation has `bin/go` but lacks the `packages/bin` directory that the plugin creates, the plugin sets `GOPATH` to `$HOME/go` and adds `$HOME/go/bin` to `PATH`. On Windows it checks for `bin/go.exe` and uses `%USERPROFILE%/go`. This lets Go download modules and install commands without writing to the installation.
+A system installation such as `/usr/local/go` may be read-only. For an SDK that vfox records as linked, the plugin sets `GOPATH` to `$HOME/go` (`%USERPROFILE%/go` on Windows) and puts its `bin` directory on `PATH`. Go can then download modules and install commands without writing to the installation.
 
-The same rule applies to an older release that lacks `packages/bin`. If the home directory variable is unset or empty, the plugin keeps the release's `packages` directory.
+The plugin checks the installation receipt of the requested version. This also works when vfox prepares the Windows registry environment before moving the global link. If there is no readable link receipt or no home directory variable, the plugin keeps the release's `packages` directory. Older plugin installs keep that directory even if `packages/bin` has not been created yet.
 
 ## One GOPATH for all releases
 

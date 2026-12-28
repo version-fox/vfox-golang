@@ -22,9 +22,9 @@ $ go env GOROOT GOPATH
 
 ## 用 vfox link 接入已有的 Go
 
-像 `/usr/local/go` 这样的系统安装目录可能是只读的。如果目录里有 `bin/go`，却没有插件安装时创建的 `packages/bin`，插件会把 `GOPATH` 设为 `$HOME/go`，并把 `$HOME/go/bin` 加到 `PATH`。在 Windows 上，插件检查的是 `bin/go.exe`，用的是 `%USERPROFILE%/go`。这样 Go 下载模块和安装命令时就不需要写入安装目录。
+像 `/usr/local/go` 这样的系统安装目录可能是只读的。对于 vfox 记录为链接的 Go，插件会把 `GOPATH` 设为 `$HOME/go`（Windows 上为 `%USERPROFILE%/go`），并把其中的 `bin` 目录加到 `PATH`。这样 Go 下载模块和安装命令时就不需要写入安装目录。
 
-没有 `packages/bin` 的旧版本也适用这条规则。如果没有设置主目录变量或值为空，插件仍使用版本目录里的 `packages`。
+插件检查的是所选版本的安装记录。即使 vfox 在切换全局链接前就为 Windows 注册表准备环境变量，也能选对工作目录。没有可读的链接记录或未设置主目录变量时，插件仍使用版本目录里的 `packages`。旧版插件安装的 Go 即使还没有 `packages/bin`，也会保留各自的工作目录。
 
 ## 所有版本共用一个 GOPATH
 

@@ -21,17 +21,26 @@ os.getenv = function(name)
     return env[name]
 end
 local files = {}
+local receipt = "/shared root/cache/golang/v-linked/.vfox-receipt.json"
+RUNTIME.pluginDirPath = "/shared root/plugin/golang"
 io.open = function(path)
     if files[path] then
-        return { close = function() end }
+        return {
+            read = function()
+                return files[path]
+            end,
+            close = function() end,
+        }
     end
 end
 
-local function check(osType, value, expected, bins)
+local function check(osType, value, expected, bins, version, root)
     RUNTIME.osType = osType
     env.VFOX_GOLANG_GOPATH = value
     local paths, gopath, goroot = {}, nil, nil
-    for _, item in ipairs(plugin:EnvKeys({ path = "/sdk/go" })) do
+    root = root or "/sdk/go"
+    local main = version and { name = "golang", version = version, path = root }
+    for _, item in ipairs(plugin:EnvKeys({ path = root, main = main })) do
         if item.key == "PATH" then
             paths[#paths + 1] = item.value
         end
@@ -43,8 +52,8 @@ local function check(osType, value, expected, bins)
         end
     end
     assert(gopath == expected, tostring(gopath))
-    assert(goroot == "/sdk/go")
-    assert(paths[1] == "/sdk/go/bin")
+    assert(goroot == root)
+    assert(paths[1] == root .. "/bin")
     assert(#paths == #bins + 1)
     for i, bin in ipairs(bins) do
         assert(paths[i + 1] == bin, paths[i + 1])
@@ -67,18 +76,37 @@ check("windows", "C:\\Go Work;D:\\Go", "C:\\Go Work;D:\\Go", { "C:\\Go Work/bin"
 check("linux", "/shared/go/", "/shared/go/", { "/shared/go/bin" })
 check("windows", "D:\\Go\\", "D:\\Go\\", { "D:\\Go/bin" })
 
--- A linked Go may be read-only. Keep the SDK on PATH and put packages under the user's home.
+-- A release without packages/bin still owns its GOPATH, even before the first go install.
 files["/sdk/go/packages/bin"] = nil
-check("linux", nil, "/home/me/go", { "/home/me/go/bin" })
-env.HOME = "/home/me/"
-check("darwin", "", "/home/me/go", { "/home/me/go/bin" })
-check("linux", "/custom", "/custom", { "/custom/bin" })
-env.HOME = ""
-check("linux", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" })
+check("linux", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" }, "1.24.0")
 
-check("windows", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" })
-files["/sdk/go/bin/go"] = nil
-files["/sdk/go/bin/go.exe"] = true
-check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" })
+-- A linked Go may be read-only. Keep the SDK on PATH and put packages under the user's home.
+files[receipt] = '{"origin":"linked"}'
+check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
+env.HOME = "/home/me/"
+check("darwin", "", "/home/me/go", { "/home/me/go/bin" }, "linked")
+check("linux", "/custom", "/custom", { "/custom/bin" }, "linked")
+env.HOME = ""
+check("linux", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" }, "linked")
+
+-- vfox asks for the Windows registry environment before moving the global link.
+local root = "C:\\Users\\Me\\.vfox\\sdks\\golang"
+local packages = root .. "/packages"
+RUNTIME.pluginDirPath = "D:\\shared root\\plugin\\golang"
+local windowsReceipt = "D:/shared root/cache/golang/v-linked/.vfox-receipt.json"
+files["D:/shared root/cache/golang/v-1.24.0/.vfox-receipt.json"] = '{"origin":"installed"}'
+files[windowsReceipt] = '{"origin":"linked"}'
+check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" }, "linked", root)
+files[root .. "/bin/go.exe"] = true
+check("windows", nil, packages, { packages .. "/bin" }, "1.24.0", root)
+files[packages .. "/bin"] = true
+check("windows", nil, "C:\\Users\\Me/go", { "C:\\Users\\Me/go/bin" }, "linked", root)
+check("windows", nil, packages, { packages .. "/bin" }, "1.24.0", root)
+
+-- Checking a replacement for an existing link must still reject an empty target.
+check("windows", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" }, "linked")
+files[windowsReceipt] = "bad receipt"
+check("windows", nil, packages, { packages .. "/bin" }, "linked", root)
+files[windowsReceipt] = '{"origin":"linked"}'
 env.USERPROFILE = nil
-check("windows", nil, "/sdk/go/packages", { "/sdk/go/packages/bin" })
+check("windows", nil, packages, { packages .. "/bin" }, "linked", root)

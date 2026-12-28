@@ -12,31 +12,59 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
-local function exists(path)
-    local handle = io.open(path, "r")
-    if handle == nil then
+local json = require("json")
+
+-- vfox asks for the Windows registry environment before switching sdks/golang,
+-- then asks about the previous version after switching. Read the requested
+-- version's receipt in the shared root that holds the plugin and the cache.
+local function isLinked(ctx)
+    local version = ctx.main and ctx.main.version
+    if not RUNTIME.pluginDirPath or not version or not version:match("^[%w._+-]+$") then
         return false
     end
-    handle:close()
+    local root, name = RUNTIME.pluginDirPath:gsub("\\", "/"):match("^(.*)/plugin/([^/]+)/?$")
+    if not root then
+        return false
+    end
+    local path = root .. "/cache/" .. name:lower() .. "/v-" .. version .. "/.vfox-receipt.json"
+    local file = io.open(path, "r")
+    if not file then
+        return false
+    end
+    local data = file:read("*a")
+    file:close()
+    local ok, receipt = pcall(json.decode, data)
+    if not ok or type(receipt) ~= "table" or receipt.origin ~= "linked" then
+        return false
+    end
+
+    -- During link --force an old receipt may still exist. A command in the
+    -- user's go/bin must not make an empty replacement directory look valid.
+    local scope = ctx.path:gsub("\\", "/"):match("/([^/]+)/sdks/[^/]+$")
+    if scope == ".vfox" or scope == ".version-fox" then
+        return true
+    end
+    local go = io.open(ctx.path .. (RUNTIME.osType == "windows" and "/bin/go.exe" or "/bin/go"), "r")
+    if not go then
+        return false
+    end
+    go:close()
     return true
 end
 
-local function defaultGopath(root)
-    local packages = root .. "/packages"
-    local windows = RUNTIME.osType == "windows"
-    -- PostInstall creates packages/bin. A Go adopted with vfox link may be read-only and lack that directory.
-    -- Check for Go itself before adding the user's bin, or commands there can make an empty link target look valid.
-    if not exists(packages .. "/bin") and exists(root .. (windows and "/bin/go.exe" or "/bin/go")) then
-        local home = os.getenv(windows and "USERPROFILE" or "HOME")
+local function defaultGopath(ctx)
+    if isLinked(ctx) then
+        local home = os.getenv(RUNTIME.osType == "windows" and "USERPROFILE" or "HOME")
         if home and home ~= "" then
             return home:gsub("[/\\]+$", "") .. "/go"
         end
     end
-    return packages
+    return ctx.path .. "/packages"
 end
 
 --- @class EnvKeysContext
 --- @field path string SDK installation directory
+--- @field main? table Requested runtime, including its version
 
 --- Each SDK may have different environment variable configurations.
 --- This allows plugins to define custom environment variables (including PATH settings)
@@ -47,7 +75,7 @@ function PLUGIN:EnvKeys(ctx)
     -- Do not inherit GOPATH: it may have been exported by a previous vfox SDK.
     local gopath = os.getenv("VFOX_GOLANG_GOPATH")
     if gopath == nil or gopath == "" then
-        gopath = defaultGopath(mainPath)
+        gopath = defaultGopath(ctx)
     end
     local result = {
         {
