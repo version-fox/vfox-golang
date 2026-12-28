@@ -97,6 +97,31 @@ check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
 files["/home/me/.vfox/config.yaml"] = nil
 files["/shared root/config.yaml"] = nil
 
+-- Empty settings use the default cache. Quoted strings that look like null are paths.
+local config = "/home/me/.vfox/config.yaml"
+for _, value in ipairs({ "null", "Null", "NULL", "~", "  # not set", "null # unset", "''" }) do
+    files[config] = "storage:\n  sdkPath: " .. value .. "\n"
+    check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "linked")
+end
+
+-- Use a version with no receipt in the default cache, so falling back cannot pass the test.
+for _, pair in ipairs({
+    { "'/Sam''s tools'", "/Sam's tools" },
+    { "/my tools # local", "/my tools" },
+    { '"null"', "null" },
+    { [["/tools \U0001F680abc"]], "/tools 🚀abc" },
+    { [["/\u76EE\u5F55"]], "/目录" },
+    { [["/caf\xE9\U00000041"]], "/caféA" },
+    { [["D:\\Users\\U0001F680"]], "D:/Users/U0001F680" },
+}) do
+    local path = pair[2] .. "/golang/v-custom/.vfox-receipt.json"
+    files[config] = "storage:\n  sdkPath: " .. pair[1] .. "\n"
+    files[path] = files[receipt]
+    check("linux", nil, "/home/me/go", { "/home/me/go/bin" }, "custom")
+    files[path] = nil
+end
+files[config] = nil
+
 env.HOME = "/home/me/"
 check("darwin", "", "/home/me/go", { "/home/me/go/bin" }, "linked")
 check("linux", "/custom", "/custom", { "/custom/bin" }, "linked")

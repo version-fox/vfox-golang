@@ -24,6 +24,41 @@ local function readFile(path)
     return data
 end
 
+-- vfox writes non-BMP characters as YAML \U escapes. JSON can decode the
+-- quoted path once \x and \U are expressed as \u escapes. Match escaped
+-- backslashes too, so a Windows directory such as \\Users stays literal.
+local function jsonEscape(kind, digits)
+    if kind == "x" then
+        return "\\u00" .. digits
+    end
+    if kind == "U" and #digits >= 8 then
+        local code = tonumber(digits:sub(1, 8), 16)
+        if code <= 0xFFFF then
+            return string.format("\\u%04x", code) .. digits:sub(9)
+        elseif code <= 0x10FFFF then
+            code = code - 0x10000
+            return string.format("\\u%04x\\u%04x", 0xD800 + math.floor(code / 1024), 0xDC00 + code % 1024)
+                .. digits:sub(9)
+        end
+    end
+end
+
+local function pathValue(value)
+    local single = value:match("^'(.*)'")
+    if single then
+        return single:gsub("''", "'")
+    end
+    local double = value:match('^(".*")')
+    if double then
+        local encoded = double:gsub("\\(.)(%x*)", jsonEscape)
+        return json.decode(encoded)
+    end
+    local plain = value:gsub("%s+#.*", ""):gsub("%s+$", "")
+    if not plain:match("^#") and plain ~= "~" and plain ~= "null" and plain ~= "Null" and plain ~= "NULL" then
+        return plain
+    end
+end
+
 -- EnvKeys does not expose the install root. Read the storage block emitted
 -- by vfox config and vfox migrate. Ignore sdkPath keys in other sections.
 local function sdkPath(config)
@@ -34,12 +69,8 @@ local function sdkPath(config)
         elseif storage then
             local value = line:match("^%s+sdkPath:%s+(.+)")
             if value then
-                local single = value:match("^'(.*)'")
-                local double = value:match('^"(.*)"')
-                local path = single and single:gsub("''", "'")
-                    or double and double:gsub("\\\\", "\\")
-                    or value:gsub("%s+#.*", ""):gsub("%s+$", "")
-                if path ~= "" then
+                local path = pathValue(value)
+                if path and path ~= "" then
                     return path:gsub("\\", "/"):gsub("/+$", "")
                 end
             end
