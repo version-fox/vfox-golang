@@ -4,7 +4,7 @@
 
 [vfox](https://vfox.dev/) 的 Golang 插件。
 
-它安装 [go.dev/dl](https://go.dev/dl/) 为你的平台列出的 Go 版本，并按 go.dev 公布的校验和检查每一次下载（SHA-256，以及 1.2.2–1.5.2 和 1.6beta1 等早期归档版本的 SHA-1）。每个版本都有各自的 `GOROOT`、`GOPATH` 和 `PATH` 条目。
+它安装 [go.dev/dl](https://go.dev/dl/) 为你的平台列出的 Go 版本，并按 go.dev 公布的校验和检查每一次下载（SHA-256，以及 1.2.2–1.5.2 和 1.6beta1 等早期归档版本的 SHA-1）。插件安装的每个版本都有各自的 `GOROOT`、`GOPATH` 和 `PATH` 条目。
 
 ## 安装
 
@@ -41,7 +41,7 @@ vfox install golang@1.27rc3       # 候选版本和 beta 版本也在列表里
 | 变量 | 值 |
 | --- | --- |
 | `GOROOT` | 这个版本的目录 |
-| `GOPATH` | 该目录里的 `packages`，所以每个版本有各自的包 |
+| `GOPATH` | 插件安装的版本用该目录里的 `packages`，用 `vfox link` 接入的 Go 通常用 `~/go` |
 | `PATH` | 这个版本的 `bin`，以及 `GOPATH` 的 `bin`，`go install` 会把命令装到后者 |
 
 详见 [docs/zh-CN/gopath.md](docs/zh-CN/gopath.md)。
@@ -59,13 +59,13 @@ vfox install golang@1.24.0
 
 ## 共享或自定义 GOPATH
 
-默认情况下，每个版本在自己的安装目录下有各自的 `GOPATH`。在激活 vfox 之前设置 `VFOX_GOLANG_GOPATH`，就可以让各个版本共享包和已安装的命令：
+在激活 vfox 之前设置 `VFOX_GOLANG_GOPATH`，就可以让各个版本共享包和已安装的命令：
 
 ```bash
 export VFOX_GOLANG_GOPATH="$HOME/go"
 ```
 
-在 PowerShell 里，激活之前执行 `$env:VFOX_GOLANG_GOPATH = "$HOME\go"`。多个路径在 Unix 上用 `:` 分隔，在 Windows 上用 `;` 分隔，每个路径的 `bin` 目录都会加进 `PATH`。已有的包不会被移动，Go 会按需创建目录。取消设置这个变量，就回到每个版本一个 `GOPATH`。插件有意不继承环境里的 `GOPATH`，因为它可能指向之前选中的某个 vfox Go 版本。详见 [docs/zh-CN/gopath.md](docs/zh-CN/gopath.md)。
+在 PowerShell 里，激活之前执行 `$env:VFOX_GOLANG_GOPATH = "$HOME\go"`。多个路径在 Unix 上用 `:` 分隔，在 Windows 上用 `;` 分隔，每个路径的 `bin` 目录都会加进 `PATH`。已有的包不会被移动，Go 会按需创建目录。取消设置这个变量，就恢复所选 Go 的默认设置。插件有意不继承环境里的 `GOPATH`，因为它可能指向之前选中的某个 vfox Go 版本。详见 [docs/zh-CN/gopath.md](docs/zh-CN/gopath.md)。
 
 ## 已经装好的 Go
 

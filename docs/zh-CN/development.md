@@ -60,7 +60,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 - vfox 用 hook 返回的键所对应的算法对下载的文件做哈希，并把十六进制摘要与值原样比较，所以 go.dev 的校验和原样放进去（1.4.3 等 40 位早期摘要用 `sha1`，其余用 `sha256`）。没有校验和时，vfox 会打印 `WARNING: Checksum is not provided, skip verify...` 然后继续，所以 e2e 套件要找的是 `Verifying checksum`。
 - `version` 会成为安装的名字：目录是 `v-<version>`，`vfox list` 也显示它。Go 1.20 及更早的版本把一个系列的第一个版本叫 `1.20`，插件照原样保留。
 - 找不到版本时，`PreInstall` 要用 error 报错。返回空结果更糟：vfox 1.0.13 会把它当成一次安装，打印 `Install golang@ success!`、以 0 退出，却什么也没装，0.4.1 及之前的插件就是这样。
-- `EnvKeys` 不读环境里的 `GOPATH`：vfox 会为之前选中的版本导出一个，读它就会沿用旧的包。唯一的输入是 `VFOX_GOLANG_GOPATH`，见 [gopath.md](gopath.md)。
+- `EnvKeys` 不读环境里的 `GOPATH`：vfox 会为之前选中的版本导出一个，读它就会沿用旧的包。`VFOX_GOLANG_GOPATH` 可以覆盖插件安装和通过链接接入的版本的默认设置，见 [gopath.md](gopath.md)。
 - `Detect` 只靠读文件来认出一个安装：`GOROOT` 里的 `VERSION` 文件给出版本（`go1.23.0` 就是 `1.23.0`），`bin/go`（Windows 上是 `bin/go.exe`）证明它能运行。它返回的是 `GOROOT` 目录，也就是 `EnvKeys` 所要的那个目录，所以 `vfox link` 可以直接认领。两者缺其一的目录会被跳过，vfox 链不上的版本名也会被跳过。这个 hook 是可选的，需要 vfox 1.1.0 或更高版本：老 vfox 根本不会加载这个文件，所以 `minRuntimeVersion` 保持不动。
 - `metadata.lua` 里的 `shadowHints` 解释了挡住插件的 `go` 的那些常见安装。找“挡住”这件事是 vfox 自己做的，每次 `vfox use` 和 `vfox doctor` 都会做；插件只匹配路径、附上建议。老 vfox 会忽略这个字段。
 - vfox 把 `Available` 的结果缓存 12 小时，存在 `plugin/golang/.available.cache`。`PreInstall` 不缓存。
@@ -101,7 +101,7 @@ Lint、E2E 测试和开发容器见 [e2e.md](e2e.md)。
 ## 已知缺陷
 
 - **`VFOX_GOLANG_MIRROR` 末尾需要 `/`。** 插件把文件名原样接在值后面，所以没有 `/` 的镜像会得到一个错误的地址，见 [mirror.md](mirror.md)。套件里没有检查这一条。
-- **在 Windows 上，带空格的路径需要 vfox 1.0.13 或更高版本。** `PostInstall` 给路径加的引号，在 vfox 1.0.12 及之前会在送往 `cmd` 的路上被弄坏（见“约定”），所以目录建不到它该在的地方。别的都不受影响：`go install` 第一次安装命令时会自己创建这个目录，`PATH` 里暂时还不存在的一项也没有害处。Windows 的 E2E 测试只运行最新的 vfox。
+- **在 Windows 上，带空格的路径需要 vfox 1.0.13 或更高版本。** `PostInstall` 给路径加的引号，在 vfox 1.0.12 及之前会在送往 `cmd` 的路上被弄坏（见“约定”），所以目录建不到它该在的地方。`EnvKeys` 仍会选择该版本的 `packages` 目录。`go install` 第一次安装命令时会自行创建 `packages/bin`。Windows 的 E2E 测试只运行最新的 vfox。
 - **镜像只提供压缩包。** 版本列表和校验和始终来自 go.dev，所以 go.dev 连不上的地方，镜像也帮不上忙。
 - **同一个请求的几次尝试之间不停顿。** vfox 没给插件提供 sleep，`os.execute("sleep ...")` 又是 Unix 的命令。等满了 10 秒握手的失败已经停顿得够久了，但需要一会儿才能恢复的服务器错误，可能一瞬间就用完三次。测试套件只对着保存下来的应答检查重试，没有哪个测试让真实的请求失败。手动试的话，vfox 的 http 模块会走 `HTTPS_PROXY` 指定的代理，所以一个第一条隧道永远不应答的代理，就能复现第一次连接很慢的情形。
 

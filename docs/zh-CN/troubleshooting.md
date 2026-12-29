@@ -49,7 +49,7 @@ vfox 会把 `vfox search golang` 的结果缓存 12 小时。`vfox install` 不�
 | --- | --- |
 | 一个版本 | `~/.vfox/cache/golang/v-1.24.0/golang-1.24.0` |
 | 选中的版本 | `~/.vfox/sdks/golang`，是指向上面那个目录的链接，也是 `GOROOT` |
-| 版本的包和命令 | 版本里的 `packages` 和 `packages/bin`，除非设置了 [`VFOX_GOLANG_GOPATH`](gopath.md) |
+| 版本的包和命令 | 用 `go env GOPATH` 查看所选 Go 的[工作目录](gopath.md)，命令放在其中的 `bin` 目录下 |
 | 插件 | `~/.vfox/plugin/golang` |
 
 `VFOX_HOME` 会移动 `plugin` 和 `cache`，也就是插件和各个版本。`sdks`（选中版本的链接所在）仍然在 `~/.vfox`，`config.yaml` 和 `tmp` 也是（vfox 1.0.13）。`VFOX_HOME` 指向的目录要在 `vfox add` 之前就存在。路径里有空格没有关系。0.4.1 及之前的版本遇到空格，会把 `packages/bin` 目录创建在错误的位置。在 Windows 上，这要 vfox 1.0.13 及以后才成立，见[已知缺陷](development.md#已知缺陷)。
