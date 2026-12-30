@@ -119,6 +119,27 @@ for key in pairs(found) do
 end
 assert(seenCommands[1]:sub(1, 7) == 'ls -1 "', "linux must list directories with ls")
 
+-- Homebrew's versioned directory can include a formula revision that is not part of Go's version.
+local function expectBrew(prefix)
+    local cellar = prefix .. "/Cellar/go"
+    local root = cellar .. "/1.22.1_1/libexec"
+    fakeChildren[cellar] = { "1.22.1_1" }
+    fakeChildren[root .. "/bin"] = { "go" }
+    local realOpen = io.open
+    io.open = function(path, mode)
+        return realOpen(path == root .. "/VERSION" and FIX .. "/official/VERSION" or path, mode)
+    end
+    local result = detect()
+    io.open = realOpen
+    expect(result, "1.22.1", root)
+end
+
+fakeEnv.HOMEBREW_PREFIX = ""
+expectBrew("/home/linuxbrew/.linuxbrew")
+expectBrew(fakeEnv.HOME .. "/.linuxbrew")
+fakeEnv.HOMEBREW_PREFIX = FIX .. "/custom prefix"
+expectBrew(fakeEnv.HOMEBREW_PREFIX)
+
 -- The Rocky Linux Go package appends the Red Hat build to the release.
 fakeEnv.GOROOT = FIX .. "/redhat"
 expect(detect(), "1.27.5", FIX .. "/redhat")
