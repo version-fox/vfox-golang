@@ -8,6 +8,7 @@
 
 截至目前，最新发布版本是 0.4.3；`main` 比它更新的内容都列在“未发布”下。
 
+- 在 Linux 上，`vfox link --detect golang` 现在能找到 Homebrew 安装的 Go，并链接到对应版本的 `libexec` 目录。
 - 通过 `vfox link` 接入并记录的 Go 现在默认使用 `~/go`。插件安装的版本即使没有 `packages/bin`，也会保留自己的 `packages` 目录。即使安装目录是只读的，也可以运行 `go install` 和构建带依赖的项目。见 [gopath.md](gopath.md)（[#32](https://github.com/version-fox/vfox-golang/issues/32)）。
 - 当 asdf、mise 或 `/usr/local/bin` 里的 Go 在 `PATH` 中排在前面时，`vfox use` 和 `vfox doctor` 给出的命令现在会带上所需的版本参数和选项（[#36](https://github.com/version-fox/vfox-golang/issues/36)）。
 - `vfox link --detect golang` 现在能找到由系统包管理器安装、在 `VERSION` 里带有 Red Hat 构建信息的 Go。见 [versions.md](versions.md#已经装好的-go)（[#35](https://github.com/version-fox/vfox-golang/issues/35)）。

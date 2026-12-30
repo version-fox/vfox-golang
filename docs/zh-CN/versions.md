@@ -82,6 +82,8 @@ vfox link --detect golang
 
 `Detect` 会查找 mise、asdf、goenv、gvm、Homebrew、官方安装包、系统包管理器和 Scoop 装好的 Go，以及 `GOROOT` 当前指向的 Go，选中后注册给 vfox。整个过程不下载、不复制：版本留在原地，vfox 只链接过去，`vfox doctor` 也会继续照看它。之后照常用 `vfox use` 选用它。需要 vfox 1.1.0 或更高版本，`vfox link` 从那里开始才有。
 
+在 Linux 上，插件会在 `/home/linuxbrew/.linuxbrew`、`~/.linuxbrew` 和 `HOMEBREW_PREFIX` 指定的前缀下查找 `Cellar/go`。它会链接到具体版本的 `libexec` 目录。
+
 没被找到的目录可以手工认领，版本按 `vfox list golang` 显示的写法来写：
 
 ```bash

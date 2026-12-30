@@ -206,6 +206,19 @@ function PLUGIN:Detect(ctx)
     end
     addChildren("/opt/homebrew/Cellar/go", "installed by Homebrew")
     addChildren("/usr/local/Cellar/go", "installed by Homebrew")
+    if RUNTIME.osType == "linux" then
+        -- Use the versioned keg. The opt/go link moves when Homebrew upgrades Go.
+        local prefix = (os.getenv("HOMEBREW_PREFIX") or ""):gsub("/+$", "")
+        local default = "/home/linuxbrew/.linuxbrew"
+        local personal = userHome .. "/.linuxbrew"
+        addChildren(default .. "/Cellar/go", "installed by Homebrew")
+        if userHome ~= "" and personal ~= default then
+            addChildren(personal .. "/Cellar/go", "installed by Homebrew")
+        end
+        if prefix ~= "" and prefix ~= default and prefix ~= personal then
+            addChildren(prefix .. "/Cellar/go", "installed by Homebrew")
+        end
+    end
     addChildren("/opt", "found in /opt", "^go")
     addChildren("/usr/lib", "installed by the system package manager", "^go%-")
     return found

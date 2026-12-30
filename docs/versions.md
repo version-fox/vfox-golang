@@ -82,6 +82,8 @@ vfox link --detect golang
 
 `Detect` looks for the installations of mise, asdf, goenv, gvm, Homebrew, the official installer, the system package manager and Scoop, and for the Go that `GOROOT` points at, and registers the one you choose. Nothing is downloaded or copied: the release stays where it is, vfox only links to it, and `vfox doctor` keeps watching it. Afterwards select it with `vfox use` as usual. Needs vfox 1.1.0 or later, which is where `vfox link` comes from.
 
+On Linux, the plugin checks `Cellar/go` under `/home/linuxbrew/.linuxbrew`, `~/.linuxbrew` and the prefix set by `HOMEBREW_PREFIX`. It links the `libexec` directory of each installed release.
+
 A directory the detection does not find is adopted by hand, with the version written the way `vfox list golang` shows versions:
 
 ```bash
