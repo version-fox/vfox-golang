@@ -15,6 +15,43 @@
 require("utils")
 require("os")
 
+-- The Linux Go archives before 1.21 need the glibc loader. On musl the
+-- interpreter named in bin/go may already be present through gcompat.
+local loaders = {
+    amd64 = { musl = "x86_64", glibc = "/lib64/ld-linux-x86-64.so.2" },
+    arm64 = { musl = "aarch64", glibc = "/lib/ld-linux-aarch64.so.1" },
+    ["386"] = { musl = "i386", glibc = "/lib/ld-linux.so.2" },
+    arm = { musl = "armhf", glibc = "/lib/ld-linux-armhf.so.3" },
+    ppc64le = { musl = "powerpc64le", glibc = "/lib64/ld64.so.2" },
+    s390x = { musl = "s390x", glibc = "/lib/ld64.so.1" },
+}
+
+local function present(path)
+    local file = io.open(path, "rb")
+    if not file then
+        return false
+    end
+    file:close()
+    return true
+end
+
+local function checkLoader(release)
+    local minor = tonumber(release.version:match("^1%.(%d+)"))
+    if RUNTIME.osType ~= "linux" or not minor or minor >= 21 then
+        return release
+    end
+    local loader = loaders[RUNTIME.archType]
+    if not loader or RUNTIME.envType == "gnu" or present(loader.glibc) then
+        return release
+    end
+
+    -- Older vfox does not set envType. Only refuse a release on a known musl system.
+    if RUNTIME.envType == "musl" or present("/lib/ld-musl-" .. loader.musl .. ".so.1") then
+        error(("Go %s needs glibc. On Alpine, install gcompat or use Go 1.21 or newer."):format(release.version), 0)
+    end
+    return release
+end
+
 --- @class PreInstallContext
 --- @field version string User-input version
 
@@ -28,12 +65,12 @@ function PLUGIN:PreInstall(ctx)
     local releases = getReleases(mirror)
     if version == "latest" then
         if releases[1] ~= nil then
-            return releases[1]
+            return checkLoader(releases[1])
         end
     else
         for _, release in ipairs(releases) do
             if release.version == version then
-                return release
+                return checkLoader(release)
             end
         end
     end

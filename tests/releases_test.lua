@@ -72,7 +72,22 @@ local function platform(osType, archType)
     RUNTIME.archType = archType
 end
 
+-- Keep the loader check independent of the system running the tests.
+local loaders = {}
+local open = io.open
+io.open = function(path, mode)
+    if path:match("^/lib%d*/ld%-") then
+        if not loaders[path] then
+            return nil
+        end
+        path = RUNTIME.pluginDirPath .. "/tests/fixtures/dl.json"
+    end
+    return open(path, mode)
+end
+
 local function setup(osType, archType, value)
+    loaders = {}
+    RUNTIME.envType = nil
     reset()
     requested = {}
     mirror = value
@@ -195,6 +210,40 @@ case("PreInstall finds the first release of a line before 1.21 by a name without
     assert(release.url == "https://go.dev/dl/go1.20.linux-amd64.tar.gz", release.url)
     assert(release.sha256 == DIGESTS.go1_20, release.sha256)
     assert(contains(failure(plugin.PreInstall, { version = "1.20.0" }), "1.20.0"), "1.20.0 is no release")
+end)
+
+case("PreInstall on musl needs a glibc loader for older Go archives, even when vfox has no envType", function()
+    setup("linux", "amd64")
+    loaders["/lib/ld-musl-x86_64.so.1"] = true
+    local message = failure(plugin.PreInstall, { version = "1.20" })
+    assert(contains(message, "Go 1.20") and contains(message, "gcompat") and contains(message, "1.21"), message)
+    assert(plugin:PreInstall({ version = "latest" }).sha256 == DIGESTS.stable)
+    assert(contains(failure(plugin.PreInstall, { version = "1.20.0" }), "No Go release found"))
+
+    loaders["/lib64/ld-linux-x86-64.so.2"] = true
+    assert(plugin:PreInstall({ version = "1.20" }).sha256 == DIGESTS.go1_20)
+end)
+
+case("PreInstall checks the selected release and the loader for its architecture", function()
+    setup("linux", "arm64")
+    RUNTIME.envType = "musl"
+    loaders["/lib64/ld-linux-x86-64.so.2"] = true
+    local page = answers[PAGE_URL]
+    page.body = page.body:gsub("go1%.20", "go1.20.14"):gsub("go1%.24%.0", "go1.21.0")
+    assert(contains(failure(plugin.PreInstall, { version = "1.20.14" }), "gcompat"))
+    assert(plugin:PreInstall({ version = "1.21.0" }).version == "1.21.0")
+    loaders["/lib/ld-linux-aarch64.so.1"] = true
+    assert(plugin:PreInstall({ version = "1.20.14" }).version == "1.20.14")
+end)
+
+case("PreInstall still accepts an old Go on glibc and on other systems", function()
+    setup("linux", "amd64")
+    RUNTIME.envType = "gnu"
+    loaders["/lib/ld-musl-x86_64.so.1"] = true
+    assert(plugin:PreInstall({ version = "1.20" }).sha256 == DIGESTS.go1_20)
+    setup("darwin", "arm64")
+    loaders["/lib/ld-musl-aarch64.so.1"] = true
+    assert(plugin:PreInstall({ version = "1.20" }).version == "1.20")
 end)
 
 case("PreInstall picks the archive of the platform: a zip on Windows, never an installer or a package", function()
