@@ -64,6 +64,18 @@ vfox current golang
 
 `vfox list golang` 会列出已安装的版本，并标出当前的这个。一个也没装时，它会打印 `no available version`。
 
+## 项目版本文件
+
+`goenv local 1.25.5` 会在项目里写入 `.go-version` 文件。vfox 进入该目录时会读取它的第一行，所以用 goenv 固定版本的项目在 vfox 里会选中同一个 Go。可以在前面加 `go`（`go1.25.5`）。文件里的文字选中什么，取决于 `legacyVersionFile.strategy`：
+
+| 策略 | `.go-version` 里的一行会选中什么 |
+| --- | --- |
+| `specified`（默认） | 文字本身就是版本。已安装的完整版本（如 `1.25.5`）会选中它；部分版本什么也不选。不发网络请求 |
+| `latest_installed` | 已安装版本中以前缀开头的最新一个，按数字比较：`1.25` 会选 `1.25.10` 而不是 `1.25.9`。完整版本按原样使用。有已安装版本匹配时不请求索引 |
+| `latest_available` | 完整版本按原样使用；前缀会选 go.dev 列出的最新匹配版本，请求失败时回退到已安装的最新匹配版本 |
+
+UTF-8 字节顺序标记、Windows PowerShell 5.1 写出的 UTF-16 文件和 CRLF 换行都能正确读取。空文件或 `system` 什么也不选。两个文件同时存在时以 `.vfox.toml` 为准。
+
 ## 卸载
 
 ```bash

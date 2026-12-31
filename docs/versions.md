@@ -64,6 +64,18 @@ vfox current golang
 
 `vfox list golang` shows the installed releases and marks the current one. With none installed, it prints `no available version`.
 
+## Project version files
+
+`goenv local 1.25.5` writes a `.go-version` file into the project. vfox reads its first line when it changes into the directory, so a project pinned with goenv selects the same Go. A leading `go` is accepted (`go1.25.5`). What the text selects depends on `legacyVersionFile.strategy`:
+
+| Strategy | What a `.go-version` line selects |
+| --- | --- |
+| `specified` (default) | The text is the version. A full release that is installed, such as `1.25.5`, selects it; a partial version selects nothing. No network request |
+| `latest_installed` | The newest installed release that starts with the text, compared by numbers: `1.25` selects `1.25.10` over `1.25.9`. A full release is used as it is. No index request when an installed release matches |
+| `latest_available` | A full release is used as it is; a prefix selects the newest release go.dev lists, falling back to the newest installed match when the request fails |
+
+A UTF-8 byte order mark, UTF-16 files written by Windows PowerShell 5.1 and CRLF line endings are read correctly. An empty file or `system` selects nothing. `.vfox.toml` takes precedence when both exist.
+
 ## Uninstalling
 
 ```bash

@@ -35,6 +35,11 @@ NOTE:
     vfox will not load the plugin and prompt the user to upgrade vfox.
  --]]
 PLUGIN.minRuntimeVersion = "0.4.0"
+--- .go-version is written by goenv (goenv local <version>). The plugin reads it
+--- when vfox changes into a project directory.
+PLUGIN.legacyFilenames = {
+    ".go-version",
+}
 --[[
 NOTE:
     If configured, vfox will check for updates to the plugin at this address,

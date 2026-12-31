@@ -34,6 +34,8 @@ vfox install golang@1.27rc3       # release candidates and betas are listed too
 
 `1.24` or `1` is no release. The install stops with `No Go release found for "1.24" on linux/amd64`, where release 0.4.1 and before print `Install golang@ success!` and install nothing. Copy the version from `vfox search golang`. See [docs/versions.md](docs/versions.md) for searching, installing, using and uninstalling, and for the platforms.
 
+A `.go-version` file written by `goenv local <version>` is read when vfox changes into a project. A full release such as `1.25.5` (or `go1.25.5`) selects that installed release. With `legacyVersionFile.strategy` set to `latest_installed` or `latest_available`, a prefix such as `1.25` or `1` resolves to the newest matching release. See [docs/versions.md](docs/versions.md#project-version-files).
+
 ## Environment
 
 For the release that is selected the plugin sets:
