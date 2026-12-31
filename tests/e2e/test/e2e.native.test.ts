@@ -26,7 +26,7 @@
 // Scope it down while iterating:   E2E_MAX_JOBS=1 npm run test:native
 
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, describe } from "node:test";
 import {
@@ -291,6 +291,51 @@ function vfoxSuite(vfox: string): void {
                 `if (@(Get-ChildItem -Force -LiteralPath ${psQuote(gap)}).Count -ne 0) { throw "the working directory is not empty" }`,
             ].join("\n"),
         );
+    });
+
+    step("uninstalls the release after a module was downloaded into its GOPATH", async () => {
+        // Go writes its module cache with read-only folders, which used to stop the uninstall on Linux
+        // and macOS: it ended with "permission denied" and left the release in a .removing directory.
+        // PreUninstall gives the owner write permission below the release's own packages first. This
+        // step is last, because it removes the release the steps above use. The user of this suite is
+        // an ordinary user, so on macOS this is the real case; CI has no macOS job yet (docs/e2e.md).
+        const modtest = join(target.work, "modtest");
+        await mkdir(modtest, { recursive: true });
+        await writeFile(join(modtest, "go.mod"), "module m\n");
+        await target.ok(
+            psActivated(`Set-Location -LiteralPath ${psQuote(modtest)}\ngo get golang.org/x/text@v0.21.0`),
+        );
+        await target.ok(mustExist(join(sdk, "packages", "pkg", "mod", "golang.org")));
+        // A read-only corner of the shared GOPATH of the steps above: the hook must not change a
+        // shared GOPATH, only the release's own packages. Windows has no such modes to compare.
+        const shared = target.path("shared go");
+        const sentinel = join(shared, "readonly-sentinel");
+        const sentinelFile = join(sentinel, "file");
+        let modesBefore: number[] = [];
+        if (os !== "windows") {
+            await mkdir(sentinel, { recursive: true });
+            await writeFile(sentinelFile, "shared\n");
+            await chmod(sentinel, 0o555);
+            await chmod(sentinelFile, 0o444);
+            modesBefore = [(await stat(sentinel)).mode & 0o777, (await stat(sentinelFile)).mode & 0o777];
+            assert.deepEqual(modesBefore, [0o555, 0o444], "the shared sentinel starts read-only");
+        }
+        await target.ok(`vfox uninstall golang@${go}`);
+        await target.ok(
+            [
+                `if (Test-Path -LiteralPath ${psQuote(sdk)}) { throw "the release is still there" }`,
+                `if (Test-Path -LiteralPath ${psQuote(join(target.home, "cache", "golang", `.v-${go}.removing`))}) { throw "a .removing directory is left" }`,
+            ].join("\n"),
+        );
+        // The shared GOPATH is not the release's to touch: same command, same permissions as before.
+        await target.ok(mustExist(join(shared, "bin", `hello${exe}`), "Leaf"));
+        if (os !== "windows") {
+            const modesAfter = [(await stat(sentinel)).mode & 0o777, (await stat(sentinelFile)).mode & 0o777];
+            // Writable again, so the cleanup after the suite can remove the user's directory.
+            await chmod(sentinel, 0o755);
+            await chmod(sentinelFile, 0o644);
+            assert.deepEqual(modesAfter, modesBefore, "the uninstall changed the shared GOPATH permissions");
+        }
     });
 }
 
