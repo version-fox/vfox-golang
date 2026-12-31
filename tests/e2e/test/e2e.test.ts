@@ -255,17 +255,47 @@ function vfoxSuite(vfox: string, image: () => BuiltImage): void {
         // it ended with "permission denied" and left the release in a .removing directory. PreUninstall
         // gives the owner write permission below the release's own packages first. This step is last,
         // because it removes the release the steps above use.
+        //
+        // The container runs as root, and root deletes read-only folders anyway, so an uninstall as root
+        // would pass with no hook at all. The uninstall below runs as an ordinary user who owns the
+        // release, which is the case that used to fail.
         await target.ok(
             activated(
                 "mkdir -p /work/modtest && cd /work/modtest && printf 'module m\\n' > go.mod && go get golang.org/x/text@v0.21.0",
             ),
         );
-        await target.ok(`test -d ${shQuote(`${sdk}/packages/pkg/mod/golang.org`)}`);
-        await target.ok(`vfox uninstall golang@${go}`);
+        const module = `${sdk}/packages/pkg/mod/golang.org/x/text@v0.21.0`;
+        await target.ok(`test -d ${shQuote(module)}`);
+        // A read-only corner of the shared GOPATH of the steps above, with its permissions taken before
+        // the uninstall: the hook must not change a shared GOPATH, only the release's own packages.
+        const sentinel = "/shared/go/readonly-sentinel";
+        await target.ok(
+            [
+                "id tester >/dev/null 2>&1 || useradd --create-home tester",
+                `mkdir -p ${shQuote(sentinel)}`,
+                `printf 'shared\\n' > ${shQuote(`${sentinel}/file`)}`,
+                `chmod 0555 ${shQuote(sentinel)}`,
+                `chmod 0444 ${shQuote(`${sentinel}/file`)}`,
+                // The release and everything vfox keeps for it change hands, modes as they are: the
+                // module cache stays read-only, now for a user it can actually stop.
+                `chown -R tester:tester ${shQuote(target.home)} /root/.vfox /shared`,
+                "chmod 0711 /root",
+            ].join("\n"),
+        );
+        const asTester = (script: string) =>
+            `runuser -u tester -- env HOME=/root PATH="$PATH" VFOX_HOME=${shQuote(target.home)} ${script}`;
+        await target.ok(asTester('test "$(id -u)" != 0'));
+        // The fixture is real: for this user the module cache is not writable, so deleting it as-is fails.
+        await target.ok(asTester(`test ! -w ${shQuote(module)}`));
+        const sharedModes = await target.ok(`stat -c '%a' ${shQuote(sentinel)} ${shQuote(`${sentinel}/file`)}`);
+        assert.equal(sharedModes.trim(), "555\n444", "the shared sentinel starts read-only");
+        await target.ok(asTester(`vfox uninstall golang@${go}`));
         await target.ok(`test ! -e ${shQuote(sdk)}`);
         await target.ok(`test ! -e ${shQuote(`${target.home}/cache/golang/.v-${go}.removing`)}`);
-        // The shared GOPATH of the steps above is not the release's to touch.
+        // The shared GOPATH is not the release's to touch: same command, same permissions as before.
         await target.ok("test -x /shared/go/bin/hello");
+        const modesAfter = await target.ok(`stat -c '%a' ${shQuote(sentinel)} ${shQuote(`${sentinel}/file`)}`);
+        assert.equal(modesAfter, sharedModes, "the uninstall changed the shared GOPATH permissions");
     });
 }
 
