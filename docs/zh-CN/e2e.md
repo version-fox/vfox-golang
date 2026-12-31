@@ -137,13 +137,15 @@ docker run --rm -v "$PWD:/work" -w /work apache/skywalking-eyes:0.9.0 header che
 10. `PostInstall` 在带空格和引号的路径（`/work/it's John Doe/sdk`）里创建 `packages/bin`，通过 `vfox plugin run` 在它自己的目录里运行，那个目录必须保持为空。0.4.1 及之前的插件没有给路径加引号，`mkdir` 把每个词当成一个目录。在 Windows 上这需要 vfox 1.0.13，原生套件运行的正是它（见[已知缺陷](development.md#已知缺陷)）。
 11. 一个 Go 镜像的替身提供 `golang@latest`：安装成功并校验了下载，日志里有对 `vfox search golang` 所列最新版本压缩包的请求，而且那个版本能运行。同一个替身还在压缩包的名字下给出别的东西，安装会以 `Checksum error` 失败。容器套件里，它是测试网络上的一个 nginx，代理 `dl.google.com/go`；原生套件里，它是测试进程里的一个小 HTTP 服务器，监听 `127.0.0.1`，做同样的事。
 
+12. 一个模块被下载到版本自己的 `GOPATH` 里（`go get golang.org/x/text@v0.21.0`），然后卸载这个版本：什么都不留下，也没有 `.removing` 目录，共享 `GOPATH` 里一个只读的角落保持原有的权限。Go 写入模块缓存时文件夹是只读的，这曾经让 Linux 和 macOS 上的卸载失败。容器以 root 运行，root 本来就能删除只读文件夹，所以在那里卸载以拥有该版本的普通用户运行；原生套件的用户本来就是普通用户，套件在 macOS 上运行时靠的就是它。
+
 原生套件还多一步，在第一步之前：激活 vfox 之前，`PATH` 上没有 `go`。
 
 容器套件默认的矩阵在本机的平台上运行 vfox 的两个版本，镜像套件则用第一个版本运行一次。原生套件运行 vfox 的发布版：
 
 | 套件 | vfox | 覆盖 |
 | --- | --- | --- |
-| `vfox latest` | 最新的发布版 | 大家实际安装的 vfox 上的第 1 到 10 步 |
+| `vfox latest` | 最新的发布版 | 大家实际安装的 vfox 上的第 1 到 10 步和第 12 步 |
 | `vfox main` | 主分支 | 同样的步骤，针对 vfox 的下一个版本会是什么样（仅容器套件） |
 | `mirror` | 上面第一个 | 第 11 步 |
 
