@@ -39,6 +39,21 @@ local function baseName(path)
     return path:match(pattern) or path
 end
 
+--- Whether name is a complete Go release name rather than a moving alias
+--- such as "1", "1.27" or "latest". Go 1.21 and later have a patch number
+--- ("1.27.5"); earlier lines name their first release with two numbers
+--- ("1.20"), and pre-releases add rc or beta ("1.28rc1", "1.5beta2").
+local function isFullVersion(name)
+    if name:match("^%d+%.%d+%.%d+$") ~= nil then
+        return true
+    end
+    if name:match("^%d+%.%d+rc%d+$") ~= nil or name:match("^%d+%.%d+beta%d+$") ~= nil then
+        return true
+    end
+    local minor = name:match("^1%.(%d+)$")
+    return minor ~= nil and tonumber(minor) <= 20
+end
+
 --- Lists the children of a directory as full paths. Missing or unreadable
 --- directories give an empty list instead of an error.
 local function listChildren(dir)
@@ -123,13 +138,13 @@ function PLUGIN:Detect(ctx)
     local found = {}
     local seen = {}
 
-    local function addOne(dir, note)
+    local function addOne(dir, note, expectedVersion)
         if dir == nil or dir == "" or seen[dir] then
             return
         end
         seen[dir] = true
         local version, goroot = probeGoroot(dir)
-        if version ~= nil and goroot ~= nil then
+        if version ~= nil and goroot ~= nil and (expectedVersion == nil or version == expectedVersion) then
             seen[goroot] = true
             found[#found + 1] = { version = version, path = goroot, note = note }
         end
@@ -144,6 +159,18 @@ function PLUGIN:Detect(ctx)
                 if name:match(namePattern) then
                     addOne(child, note)
                 end
+            end
+        end
+    end
+
+    --- Adds children that are complete Go releases. A directory named like a
+    --- release whose VERSION names a different one (for example an alias
+    --- "1.20" pointing at 1.20.1) is skipped too.
+    local function addVersionedChildren(parent, note)
+        for _, child in ipairs(listChildren(parent)) do
+            local name = baseName(child)
+            if isFullVersion(name) then
+                addOne(child, note, name)
             end
         end
     end
@@ -169,9 +196,9 @@ function PLUGIN:Detect(ctx)
             miseData = userHome .. "/.local/share/mise"
         end
     end
-    addChildren(miseData .. "/installs/go", "installed by mise")
+    addVersionedChildren(miseData .. "/installs/go", "installed by mise")
     local localAppData = os.getenv("LOCALAPPDATA") or ""
-    addChildren(localAppData .. "/mise/installs/go", "installed by mise")
+    addVersionedChildren(localAppData .. "/mise/installs/go", "installed by mise")
 
     -- asdf keeps <data>/installs/golang/<version>/go as the GOROOT.
     local asdfData = os.getenv("ASDF_DATA_DIR") or ""
@@ -187,7 +214,7 @@ function PLUGIN:Detect(ctx)
         local programFiles86 = os.getenv("ProgramFiles(x86)") or ""
         addOne(programFiles86 .. "/Go", "official installer under Program Files")
         if userHome ~= "" then
-            addOne(userHome .. "/scoop/apps/go/current", "installed by Scoop")
+            addVersionedChildren(userHome .. "/scoop/apps/go", "installed by Scoop")
         end
         return found
     end
@@ -197,17 +224,15 @@ function PLUGIN:Detect(ctx)
     addOne("/usr/lib/golang", "installed by the system package manager")
     addOne("/opt/go", "found in /opt")
     addOne("/snap/go/current", "installed by snap")
-    addOne("/opt/homebrew/opt/go/libexec", "installed by Homebrew")
-    addOne("/usr/local/opt/go/libexec", "installed by Homebrew")
     if userHome ~= "" then
         addChildren(userHome .. "/.goenv/versions", "installed by goenv")
         addChildren(userHome .. "/.gvm/gos", "installed by gvm")
         addChildren(userHome .. "/sdk", "extra toolchain in ~/sdk", "^go%d")
     end
+    -- Use the versioned keg. The opt/go link moves when Homebrew upgrades Go.
     addChildren("/opt/homebrew/Cellar/go", "installed by Homebrew")
     addChildren("/usr/local/Cellar/go", "installed by Homebrew")
     if RUNTIME.osType == "linux" then
-        -- Use the versioned keg. The opt/go link moves when Homebrew upgrades Go.
         local prefix = (os.getenv("HOMEBREW_PREFIX") or ""):gsub("/+$", "")
         local default = "/home/linuxbrew/.linuxbrew"
         local personal = userHome .. "/.linuxbrew"

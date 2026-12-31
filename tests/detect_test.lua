@@ -30,8 +30,25 @@ end
 
 local FIX = (RUNTIME.pluginDirPath:gsub("\\", "/")) .. "/tests/fixtures/detect"
 local fakeChildren = {
-    [FIX .. "/mise/installs/go"] = { "1.21.5", "broken-noversion", "broken-nobinary", "broken-version" },
+    [FIX .. "/mise/installs/go"] = {
+        "1",
+        "1.21",
+        "latest",
+        "1.21.5",
+        "1.28rc1",
+        "1.20",
+        "1.19",
+        "broken-noversion",
+        "broken-nobinary",
+        "broken-version",
+    },
+    [FIX .. "/mise/installs/go/1/bin"] = { "go" },
+    [FIX .. "/mise/installs/go/1.21/bin"] = { "go" },
+    [FIX .. "/mise/installs/go/latest/bin"] = { "go" },
     [FIX .. "/mise/installs/go/1.21.5/bin"] = { "go" },
+    [FIX .. "/mise/installs/go/1.28rc1/bin"] = { "go" },
+    [FIX .. "/mise/installs/go/1.20/bin"] = { "go" },
+    [FIX .. "/mise/installs/go/1.19/bin"] = { "go" },
     [FIX .. "/mise/installs/go/broken-noversion/bin"] = { "go" },
     [FIX .. "/mise/installs/go/broken-version/bin"] = { "go" },
     [FIX .. "/asdf/installs/golang"] = { "1.22.0" },
@@ -43,8 +60,13 @@ local fakeChildren = {
     [FIX .. "/home/.goenv/versions"] = { "1.21.0" },
     [FIX .. "/home/.goenv/versions/1.21.0/bin"] = { "go" },
     [FIX .. "/windows-goroot/bin"] = { "go.exe" },
-    [FIX .. "/localappdata/mise/installs/go"] = { "1.20.0" },
+    [FIX .. "/localappdata/mise/installs/go"] = { "1", "latest", "1.20.0" },
+    [FIX .. "/localappdata/mise/installs/go/1/bin"] = { "go.exe" },
+    [FIX .. "/localappdata/mise/installs/go/latest/bin"] = { "go.exe" },
     [FIX .. "/localappdata/mise/installs/go/1.20.0/bin"] = { "go.exe" },
+    [FIX .. "/winhome/scoop/apps/go"] = { "current", "1.27.5" },
+    [FIX .. "/winhome/scoop/apps/go/current/bin"] = { "go.exe" },
+    [FIX .. "/winhome/scoop/apps/go/1.27.5/bin"] = { "go.exe" },
 }
 local seenCommands = {}
 local function unescapePosixPath(path)
@@ -110,10 +132,17 @@ fakeEnv = {
 }
 local found = detect()
 expect(found, "1.21.5", FIX .. "/mise/installs/go/1.21.5")
+expect(found, "1.28rc1", FIX .. "/mise/installs/go/1.28rc1")
+expect(found, "1.20", FIX .. "/mise/installs/go/1.20")
 expect(found, "1.22.0", FIX .. "/asdf/installs/golang/1.22.0/go")
 expect(found, "1.22.1", FIX .. "/official")
 expect(found, "1.22.2", FIX .. "/home/sdk/go1.22.2")
 expect(found, "1.21.0", FIX .. "/home/.goenv/versions/1.21.0")
+-- mise's aliases and a two-part alias pointing at a patch release are skipped.
+for _, alias in ipairs({ "1", "1.21", "latest" }) do
+    assert(found["1.21.5\0" .. FIX .. "/mise/installs/go/" .. alias] == nil, "mise alias reported: " .. alias)
+end
+assert(found["1.19.3\0" .. FIX .. "/mise/installs/go/1.19"] == nil, "mise alias 1.19 reported")
 for key in pairs(found) do
     assert(key:find("broken", 1, true) == nil, "broken fixture reported: " .. key)
 end
@@ -139,6 +168,33 @@ expectBrew("/home/linuxbrew/.linuxbrew")
 expectBrew(fakeEnv.HOME .. "/.linuxbrew")
 fakeEnv.HOMEBREW_PREFIX = FIX .. "/custom prefix"
 expectBrew(fakeEnv.HOMEBREW_PREFIX)
+expectBrew("/opt/homebrew")
+expectBrew("/usr/local")
+
+local function expectNoBrewOpt(optPath)
+    fakeChildren[optPath .. "/bin"] = { "go" }
+    local realOpenOpt = io.open
+    io.open = function(path, mode)
+        return realOpenOpt(path == optPath .. "/VERSION" and FIX .. "/official/VERSION" or path, mode)
+    end
+    local result = detect()
+    io.open = realOpenOpt
+    assert(result["1.22.1\0" .. optPath] == nil, "moving Homebrew opt path reported: " .. optPath)
+end
+expectNoBrewOpt("/opt/homebrew/opt/go/libexec")
+expectNoBrewOpt("/usr/local/opt/go/libexec")
+
+-- On macOS the Cellar keg is still found and the opt link is skipped.
+RUNTIME.osType = "darwin"
+fakeEnv = {
+    HOME = FIX .. "/home",
+    MISE_DATA_DIR = FIX .. "/missing-mise",
+    ASDF_DATA_DIR = FIX .. "/missing-asdf",
+}
+expectBrew("/opt/homebrew")
+expectNoBrewOpt("/opt/homebrew/opt/go/libexec")
+expectNoBrewOpt("/usr/local/opt/go/libexec")
+RUNTIME.osType = "linux"
 
 -- The Rocky Linux Go package appends the Red Hat build to the release.
 fakeEnv.GOROOT = FIX .. "/redhat"
@@ -195,6 +251,14 @@ local winFound = detect()
 -- The Unix fixtures have bin/go but no bin/go.exe, so Windows skips them.
 expect(winFound, "1.22.3", FIX .. "/windows-goroot")
 expect(winFound, "1.20.0", FIX .. "/localappdata/mise/installs/go/1.20.0")
+expect(winFound, "1.27.5", FIX .. "/winhome/scoop/apps/go/1.27.5")
+for _, alias in ipairs({ "1", "latest" }) do
+    assert(
+        winFound["1.20.0\0" .. FIX .. "/localappdata/mise/installs/go/" .. alias] == nil,
+        "Windows mise alias reported: " .. alias
+    )
+end
+assert(winFound["1.27.5\0" .. FIX .. "/winhome/scoop/apps/go/current"] == nil, "Scoop current reported")
 local sawDir = false
 for _, command in ipairs(seenCommands) do
     if command:sub(1, 8) == 'dir /b "' then

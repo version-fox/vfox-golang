@@ -8,6 +8,7 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 The newest release at the time of writing is 0.4.3, and `main` is ahead of it by everything under “Unreleased”.
 
+- `vfox link --detect golang` now links mise's full version directory, such as `installs/go/1.27.5`, instead of the `1`, `1.27` or `latest` aliases that move when mise installs a newer Go. It also skips Homebrew's `opt/go` link and Scoop's `current` folder, which move on upgrade, and uses the versioned installation ([#49](https://github.com/version-fox/vfox-golang/issues/49)).
 - On musl Linux, `vfox install` now explains how to run Go 1.20 and earlier when the glibc loader is missing. It stops before downloading the archive ([#45](https://github.com/version-fox/vfox-golang/issues/45)).
 - On Linux, `vfox link --detect golang` now finds Go installed by Homebrew and links its versioned `libexec` directory.
 - A Go recorded by `vfox link` now uses `~/go` by default. Releases installed by the plugin keep their own `packages` directory even if `packages/bin` is missing. This lets `go install` and builds with dependencies work even when the installation is read-only. See [gopath.md](gopath.md) ([#32](https://github.com/version-fox/vfox-golang/issues/32)).
