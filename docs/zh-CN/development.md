@@ -11,6 +11,7 @@ hooks/pre_install.lua           vfox install：选出压缩包
 hooks/post_install.lua          创建 GOPATH 的 bin 目录
 hooks/env_keys.lua              GOROOT、GOPATH 和 PATH
 hooks/detect.lua                vfox link --detect：机器上已经装好的 Go
+hooks/fingerprint.lua           vfox use 和 doctor：已安装或链接的 Go 的版本
 lib/constants.lua               go.dev 的地址
 lib/utils.lua                   go.dev 列出的版本
 Injection.lua                   vfox 注入内容的类型提示，不会被加载
@@ -18,7 +19,8 @@ tests/env_keys_test.lua         EnvKeys：GOROOT、GOPATH 和 PATH，设置与�
 tests/releases_test.lua         Available 和 PreInstall，针对保存下来的 go.dev 的应答
 tests/post_install_test.lua     PostInstall 运行的命令，os.execute 被替换掉
 tests/detect_test.lua           Detect 和 shadow hints，目录列表由 stub 提供
-tests/fixtures/                 保存下来的 go.dev 的应答，见那里的 README
+tests/fingerprint_test.lua      Fingerprint：从 VERSION 测试数据读取版本
+tests/fixtures/                 保存下来的 go.dev 的应答，以及 Detect 和 Fingerprint 的测试数据
 tests/e2e/                      E2E 测试：Linux 上用容器，Windows 上用机器本身，见 e2e.md
 .devcontainer/                  开发容器，见 e2e.md
 stylua.toml, .luarc.json        Lua 的格式化和检查
@@ -34,10 +36,11 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 | 你执行 | Hook |
 | --- | --- |
 | `vfox search golang` | `Available`，除非 vfox 有最近 12 小时内的结果 |
-| `vfox install golang@1.24.0` | `PreInstall` 返回地址、校验和和名字。vfox 下载、校验、解压，然后调用 `PostInstall` |
-| `vfox use golang@1.24.0` | `EnvKeys` 提供环境变量 |
-| `vfox link golang@1.23.1 /path/to/goroot` | 插件不做什么：vfox 通过 `EnvKeys` 检查这个目录 |
-| `vfox link --detect golang` | `Detect` 列出机器上已经装好的 Go |
+| `vfox install golang@1.24.0` | `PreInstall` 返回地址、校验和和名字。vfox 下载、校验、解压，然后调用 `PostInstall`；`Fingerprint` 记录版本 |
+| `vfox use golang@1.24.0` | `EnvKeys` 提供环境变量；`Fingerprint` 与记录的版本比较 |
+| `vfox link golang@1.23.1 /path/to/goroot` | `EnvKeys` 检查目录，`Fingerprint` 记录其中的版本 |
+| `vfox link --detect golang` | `Detect` 列出机器上已经装好的 Go，随后的链接调用 `EnvKeys` 和 `Fingerprint` |
+| `vfox doctor` | `EnvKeys`、`Fingerprint` 和挡住检查诊断所选 SDK |
 | `vfox uninstall golang@1.24.0` | 无 |
 
 ## 版本是怎么找到的
@@ -62,6 +65,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 - 找不到版本时，`PreInstall` 要用 error 报错。返回空结果更糟：vfox 1.0.13 会把它当成一次安装，打印 `Install golang@ success!`、以 0 退出，却什么也没装，0.4.1 及之前的插件就是这样。
 - `EnvKeys` 不读环境里的 `GOPATH`：vfox 会为之前选中的版本导出一个，读它就会沿用旧的包。`VFOX_GOLANG_GOPATH` 可以覆盖插件安装和通过链接接入的版本的默认设置，见 [gopath.md](gopath.md)。
 - `Detect` 只靠读文件来认出一个安装：`GOROOT` 里的 `VERSION` 文件给出版本（`go1.23.0` 就是 `1.23.0`），`bin/go`（Windows 上是 `bin/go.exe`）证明它能运行。它返回的是 `GOROOT` 目录，也就是 `EnvKeys` 所要的那个目录，所以 `vfox link` 可以直接认领。两者缺其一的目录会被跳过，vfox 链不上的版本名也会被跳过。这个 hook 是可选的，需要 vfox 1.1.0 或更高版本：老 vfox 根本不会加载这个文件，所以 `minRuntimeVersion` 保持不动。
+- `Fingerprint` 读取 `ctx.path` 下 `VERSION` 文件的第一行，作为事实 `go` 返回（`go1.25.4`，或者发行版带构建信息的一行，例如 `go1.27.5 (Red Hat 1.27.5-1.el9_9)`）。UTF-8 BOM 和 CRLF 会被忽略。它只打开一个文件，不启动任何进程，因为每次 `vfox use` 都会调用它。文件不存在或第一行为空时什么也不返回，因此不记录也不比较事实。被就地升级的链接 Go 会显示 `sdk.drift`；`vfox link --force golang@<版本> <路径>` 会记录新版本。
 - `metadata.lua` 里的 `shadowHints` 解释了挡住插件的 `go` 的那些常见安装。找“挡住”这件事是 vfox 自己做的，每次 `vfox use` 和 `vfox doctor` 都会做；插件只匹配路径、附上建议。老 vfox 会忽略这个字段。
 - vfox 把 `Available` 的结果缓存 12 小时，存在 `plugin/golang/.available.cache`。`PreInstall` 不缓存。
 - hook 运行在 vfox 的 Lua 5.1（GopherLua）里。`os.execute` 是有的，但测试运行时会禁用它，见下面。

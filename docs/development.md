@@ -11,6 +11,7 @@ hooks/pre_install.lua           vfox install: choose the archive
 hooks/post_install.lua          creates the bin directory of the GOPATH
 hooks/env_keys.lua              GOROOT, GOPATH and PATH
 hooks/detect.lua                vfox link --detect: the Go installations already on the machine
+hooks/fingerprint.lua           vfox use and doctor: the release of an installed or linked Go
 lib/constants.lua               the address of go.dev
 lib/utils.lua                   the releases that go.dev lists
 Injection.lua                   type hints for what vfox injects, never loaded
@@ -18,7 +19,8 @@ tests/env_keys_test.lua         EnvKeys: GOROOT, GOPATH and PATH, with and witho
 tests/releases_test.lua         Available and PreInstall, against the saved answers of go.dev
 tests/post_install_test.lua     the command PostInstall runs, with os.execute replaced
 tests/detect_test.lua           Detect and the shadow hints, with stubbed directory listings
-tests/fixtures/                 the saved answers of go.dev, see the README there
+tests/fingerprint_test.lua      Fingerprint: the release read from the VERSION fixtures
+tests/fixtures/                 the saved answers of go.dev and the fixtures of Detect and Fingerprint
 tests/e2e/                      E2E tests: containers on Linux, the machine itself on Windows, see e2e.md
 .devcontainer/                  the dev container, see e2e.md
 stylua.toml, .luarc.json        formatting and checking of the Lua
@@ -34,10 +36,11 @@ vfox loads `metadata.lua`, calls a hook when a command needs it, and puts `PLUGI
 | You run | Hooks |
 | --- | --- |
 | `vfox search golang` | `Available`, unless vfox has an answer of the last 12 hours |
-| `vfox install golang@1.24.0` | `PreInstall` returns the URL, the checksum and the name. vfox downloads, verifies and unpacks, then calls `PostInstall` |
-| `vfox use golang@1.24.0` | `EnvKeys` provides the variables |
-| `vfox link golang@1.23.1 /path/to/goroot` | none by the plugin: vfox checks the directory through `EnvKeys` |
-| `vfox link --detect golang` | `Detect` lists the installations already on the machine |
+| `vfox install golang@1.24.0` | `PreInstall` returns the URL, the checksum and the name. vfox downloads, verifies and unpacks, then calls `PostInstall`; `Fingerprint` records the release |
+| `vfox use golang@1.24.0` | `EnvKeys` provides the variables; `Fingerprint` compares the release with the one recorded |
+| `vfox link golang@1.23.1 /path/to/goroot` | `EnvKeys` checks the directory and `Fingerprint` records its release |
+| `vfox link --detect golang` | `Detect` lists the installations already on the machine, then linking calls `EnvKeys` and `Fingerprint` |
+| `vfox doctor` | `EnvKeys`, `Fingerprint` and the shadow check diagnose the selected SDK |
 | `vfox uninstall golang@1.24.0` | none |
 
 ## How the releases are found
@@ -62,6 +65,7 @@ A few that cost time to find:
 - `PreInstall` fails with an error for a version it finds no release of. An empty result would do worse: vfox 1.0.13 takes it for an install, prints `Install golang@ success!`, exits with 0 and installs nothing, which is what plugin 0.4.1 and before did.
 - `EnvKeys` does not read `GOPATH` of the environment: vfox exports one for the release selected before, and reading it would keep the old packages. `VFOX_GOLANG_GOPATH` overrides the default for both installed and linked versions. See [gopath.md](gopath.md).
 - `Detect` names an installation by reading files only: the `VERSION` file in a `GOROOT` gives the version (`go1.23.0` is `1.23.0`), and `bin/go` (`bin/go.exe` on Windows) proves it runs. What it returns is the `GOROOT` directory, the same directory `EnvKeys` takes as its path, so `vfox link` can adopt it. A directory without either is skipped, and so is a version name vfox cannot link. The hook is optional and needs vfox 1.1.0 or later: an older vfox never loads the file, which is why `minRuntimeVersion` stays where it is.
+- `Fingerprint` reads the first line of `ctx.path`'s `VERSION` file and returns it as the fact `go` (`go1.25.4`, or a packaged line such as `go1.27.5 (Red Hat 1.27.5-1.el9_9)`). A UTF-8 BOM and CRLF are ignored. It opens one file and starts nothing, because vfox runs it on every `vfox use`. A missing file or an empty first line returns nothing, so no facts are recorded or compared. A linked Go upgraded in place shows `sdk.drift`; `vfox link --force golang@<version> <path>` records the new release.
 - `shadowHints` in `metadata.lua` explains the usual installations when one of their executables shadows the plugin's `go`. vfox finds the shadowing itself, on every `vfox use` and in `vfox doctor`; the plugin only matches the path and adds the message. Older vfox versions ignore the field.
 - vfox keeps the answer of `Available` for 12 hours in `plugin/golang/.available.cache`. `PreInstall` is not cached.
 - A hook runs in vfox's Lua 5.1 (GopherLua). `os.execute` is there, but a test run disables it, see below.
