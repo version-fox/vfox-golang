@@ -46,14 +46,28 @@ end
 
 local function chmod(packages)
     return {
-        "test -d '" .. packages .. "' && test ! -L '" .. packages .. "' && chmod -R u+w '" .. packages .. "' 2>/dev/null",
+        "test -d '"
+            .. packages
+            .. "' && test ! -L '"
+            .. packages
+            .. "' && chmod -R u+w '"
+            .. packages
+            .. "' 2>/dev/null",
     }
 end
 
 -- The packages directory of the release being removed, and nothing outside it: a shared VFOX_GOLANG_GOPATH or
 -- the ~/go of a linked Go is never named. The test for a link keeps a packages that points at one of those out.
-check("linux", "/home/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0", chmod("/home/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0/packages"))
-check("darwin", "/Users/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0", chmod("/Users/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0/packages"))
+check(
+    "linux",
+    "/home/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0",
+    chmod("/home/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0/packages")
+)
+check(
+    "darwin",
+    "/Users/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0",
+    chmod("/Users/me/.vfox/cache/golang/v-1.24.0/golang-1.24.0/packages")
+)
 
 -- A space in the path, and a quote in it, stay one word for the shell, as in PostInstall.
 check("linux", "/home/John Doe/.vfox/sdk", chmod("/home/John Doe/.vfox/sdk/packages"))
