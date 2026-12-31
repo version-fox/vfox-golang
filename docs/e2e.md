@@ -137,13 +137,15 @@ Every vfox version runs the same flow in the container suite, in one long-lived 
 10. `PostInstall` creates `packages/bin` in a path with a space and a quote in it (`/work/it's John Doe/sdk`), run through `vfox plugin run` from a directory of its own that must stay empty. Plugin 0.4.1 and before left the path without quotes, and the `mkdir` made one directory out of each word. On Windows this needs vfox 1.0.13, which is the one the native suite runs (see [Known gaps](development.md#known-gaps)).
 11. A stand-in for a Go mirror serves `golang@latest`: the install succeeds and verifies the download, the log has the request for the archive of the newest release `vfox search golang` lists, and that release runs. The same stand-in serves something else under the name of the archive, and the install fails with `Checksum error`. In the container suite it is an nginx on the network of the test that proxies `dl.google.com/go`. In the native suite it is a small HTTP server in the test process, on `127.0.0.1`, that does the same.
 
+12. A module is downloaded into the release's own `GOPATH` (`go get golang.org/x/text@v0.21.0`), and the release is then uninstalled: nothing of it is left, no `.removing` directory either, and a read-only corner of the shared `GOPATH` keeps its permissions. Go writes its module cache with read-only folders, which used to stop the uninstall on Linux and macOS. The container runs as root, which deletes read-only folders anyway, so there the uninstall runs as an ordinary user who owns the release; the native suite's user already is one, which is what covers macOS when the suite runs there.
+
 The native suite has one step more, before the first: that no `go` is on the `PATH` before vfox is activated.
 
 The default matrix of the container suite runs both versions of vfox on the platform of the machine, and the mirror suite once, with the first version. The native suite runs the release of vfox:
 
 | Suite              | vfox                    | Covers                                                                        |
 | ------------------ | ----------------------- | ----------------------------------------------------------------------------- |
-| `vfox latest`      | the newest release      | steps 1 to 10 on the vfox people install                                      |
+| `vfox latest`      | the newest release      | steps 1 to 10 and 12 on the vfox people install                                      |
 | `vfox main`        | the main branch         | the same, on what the next release of vfox will be (container suite only)    |
 | `mirror`           | the first of the above  | step 11                                                                       |
 
