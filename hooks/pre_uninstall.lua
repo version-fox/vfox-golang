@@ -36,5 +36,7 @@ function PLUGIN:PreUninstall(ctx)
         return
     end
     local packages = quote(path .. "/packages")
-    os.execute("test -d " .. packages .. " && test ! -L " .. packages .. " && chmod -R u+w " .. packages .. " 2>/dev/null")
+    os.execute(
+        "test -d " .. packages .. " && test ! -L " .. packages .. " && chmod -R u+w " .. packages .. " 2>/dev/null"
+    )
 end
