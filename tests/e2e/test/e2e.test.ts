@@ -249,6 +249,24 @@ function vfoxSuite(vfox: string, image: () => BuiltImage): void {
         );
         assert.ok(!out.includes("left in"), out);
     });
+
+    step("uninstalls the release after a module was downloaded into its GOPATH", async () => {
+        // Go writes its module cache with read-only folders, which used to stop the uninstall on Linux:
+        // it ended with "permission denied" and left the release in a .removing directory. PreUninstall
+        // gives the owner write permission below the release's own packages first. This step is last,
+        // because it removes the release the steps above use.
+        await target.ok(
+            activated(
+                "mkdir -p /work/modtest && cd /work/modtest && printf 'module m\\n' > go.mod && go get golang.org/x/text@v0.21.0",
+            ),
+        );
+        await target.ok(`test -d ${shQuote(`${sdk}/packages/pkg/mod/golang.org`)}`);
+        await target.ok(`vfox uninstall golang@${go}`);
+        await target.ok(`test ! -e ${shQuote(sdk)}`);
+        await target.ok(`test ! -e ${shQuote(`${target.home}/cache/golang/.v-${go}.removing`)}`);
+        // The shared GOPATH of the steps above is not the release's to touch.
+        await target.ok("test -x /shared/go/bin/hello");
+    });
 }
 
 /** A container that downloads through a stand-in for a Go mirror: one that serves the archives, and one that does not. */

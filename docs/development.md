@@ -9,6 +9,7 @@ metadata.lua                    plugin name, version and the address of the mani
 hooks/available.lua             vfox search
 hooks/pre_install.lua           vfox install: choose the archive
 hooks/post_install.lua          creates the bin directory of the GOPATH
+hooks/pre_uninstall.lua         makes the release's packages deletable again
 hooks/env_keys.lua              GOROOT, GOPATH and PATH
 hooks/detect.lua                vfox link --detect: the Go installations already on the machine
 lib/constants.lua               the address of go.dev
@@ -17,6 +18,7 @@ Injection.lua                   type hints for what vfox injects, never loaded
 tests/env_keys_test.lua         EnvKeys: GOROOT, GOPATH and PATH, with and without VFOX_GOLANG_GOPATH
 tests/releases_test.lua         Available and PreInstall, against the saved answers of go.dev
 tests/post_install_test.lua     the command PostInstall runs, with os.execute replaced
+tests/pre_uninstall_test.lua    the command PreUninstall runs, with os.execute replaced
 tests/detect_test.lua           Detect and the shadow hints, with stubbed directory listings
 tests/fixtures/                 the saved answers of go.dev, see the README there
 tests/e2e/                      E2E tests: containers on Linux, the machine itself on Windows, see e2e.md
@@ -38,7 +40,7 @@ vfox loads `metadata.lua`, calls a hook when a command needs it, and puts `PLUGI
 | `vfox use golang@1.24.0` | `EnvKeys` provides the variables |
 | `vfox link golang@1.23.1 /path/to/goroot` | none by the plugin: vfox checks the directory through `EnvKeys` |
 | `vfox link --detect golang` | `Detect` lists the installations already on the machine |
-| `vfox uninstall golang@1.24.0` | none |
+| `vfox uninstall golang@1.24.0` | `PreUninstall` gives the owner write permission below the release's `packages` on Linux and macOS, so its read-only module cache can be deleted |
 
 ## How the releases are found
 
@@ -82,7 +84,7 @@ A test file calls `test.load()` from `vfox.test` once, and calls the real hooks 
 
 `tests/releases_test.lua` answers the two requests of `getReleases` from `tests/fixtures`, and has a case change an answer to see how the plugin takes a failure or a status other than 200, or queue answers that come once each before the answer stands, a request that fails and then goes through, to see that it is made again and how often; a request it has no answer for fails the test. It also changes `os.getenv` for `VFOX_GOLANG_MIRROR`, and `RUNTIME` for the platform. The checksums it expects are go.dev's own, written into the file, so a plugin that reads the wrong cell fails.
 
-The VM disables `os.execute` and `io.popen`, and `PostInstall` runs `mkdir`. `tests/post_install_test.lua` replaces `os.execute` before it loads the plugin, by a function that keeps the command, and checks the command for each platform, paths with a space and a quote in them included. The E2E tests run the command for real, on Linux and on Windows.
+The VM disables `os.execute` and `io.popen`, and `PostInstall` runs `mkdir`. `tests/post_install_test.lua` replaces `os.execute` before it loads the plugin, by a function that keeps the command, and checks the command for each platform, paths with a space and a quote in them included. `tests/pre_uninstall_test.lua` does the same for the `chmod` of `PreUninstall`, which runs on Linux and macOS only. The E2E tests run the commands for real, on Linux and on Windows.
 
 To call a single hook against the real go.dev, vfox 1.0.13 and later has `vfox plugin run`. It does not register the plugin, and `--os` and `--arch` answer for another platform:
 

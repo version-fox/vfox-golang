@@ -14,6 +14,8 @@
 
 `GOPATH` 在版本目录里面，所以每个版本有各自的包和各自安装的命令，卸载一个版本时它们也一起被删掉。`go install` 会把命令放进 `packages/bin`，它在 `PATH` 里，所以 Shell 可以直接按名字找到。插件在安装版本时就创建这个目录，所以 `PATH` 里的这一项一开始就存在。
 
+Go 把模块缓存写在 `packages` 下面，目录是只读的。在 Linux 和 macOS 上，插件会在卸载前给该版本自己的 `packages` 加上所有者的写权限，这样整个版本都能删掉。共享的 `VFOX_GOLANG_GOPATH` 和链接接入的 Go 的 `~/go` 不会被动。
+
 ```
 $ go env GOROOT GOPATH
 /home/me/.vfox/sdks/golang

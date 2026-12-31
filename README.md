@@ -65,7 +65,7 @@ Set `VFOX_GOLANG_GOPATH` before activating vfox to share packages and installed 
 export VFOX_GOLANG_GOPATH="$HOME/go"
 ```
 
-On PowerShell, use `$env:VFOX_GOLANG_GOPATH = "$HOME\go"` before activation. Several paths are separated by `:` on Unix or `;` on Windows, and the `bin` directory of each is added to the `PATH`. Packages that are already there are not moved; Go creates directories as it needs them. Unset the variable to restore the default for the selected Go. The plugin deliberately does not inherit `GOPATH` from the environment, which may point to a previously selected vfox Go release. See [docs/gopath.md](docs/gopath.md).
+On PowerShell, use `$env:VFOX_GOLANG_GOPATH = "$HOME\go"` before activation. Several paths are separated by `:` on Unix or `;` on Windows, and the `bin` directory of each is added to the `PATH`. Packages that are already there are not moved; Go creates directories as it needs them. Unset the variable to restore the default for the selected Go. The plugin deliberately does not inherit `GOPATH` from the environment, which may point to a previously selected vfox Go release. See [docs/gopath.md](docs/gopath.md). Uninstalling a release removes its own `packages` with it, module cache included; a shared `VFOX_GOLANG_GOPATH` is left alone.
 
 ## A Go that is already installed
 

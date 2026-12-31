@@ -9,6 +9,7 @@ metadata.lua                    插件名称、版本和 manifest 的地址
 hooks/available.lua             vfox search
 hooks/pre_install.lua           vfox install：选出压缩包
 hooks/post_install.lua          创建 GOPATH 的 bin 目录
+hooks/pre_uninstall.lua         让版本自己的 packages 能被删掉
 hooks/env_keys.lua              GOROOT、GOPATH 和 PATH
 hooks/detect.lua                vfox link --detect：机器上已经装好的 Go
 lib/constants.lua               go.dev 的地址
@@ -17,6 +18,7 @@ Injection.lua                   vfox 注入内容的类型提示，不会被加�
 tests/env_keys_test.lua         EnvKeys：GOROOT、GOPATH 和 PATH，设置与不设置 VFOX_GOLANG_GOPATH
 tests/releases_test.lua         Available 和 PreInstall，针对保存下来的 go.dev 的应答
 tests/post_install_test.lua     PostInstall 运行的命令，os.execute 被替换掉
+tests/pre_uninstall_test.lua    PreUninstall 运行的命令，os.execute 被替换掉
 tests/detect_test.lua           Detect 和 shadow hints，目录列表由 stub 提供
 tests/fixtures/                 保存下来的 go.dev 的应答，见那里的 README
 tests/e2e/                      E2E 测试：Linux 上用容器，Windows 上用机器本身，见 e2e.md
@@ -38,7 +40,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 | `vfox use golang@1.24.0` | `EnvKeys` 提供环境变量 |
 | `vfox link golang@1.23.1 /path/to/goroot` | 插件不做什么：vfox 通过 `EnvKeys` 检查这个目录 |
 | `vfox link --detect golang` | `Detect` 列出机器上已经装好的 Go |
-| `vfox uninstall golang@1.24.0` | 无 |
+| `vfox uninstall golang@1.24.0` | `PreUninstall` 在 Linux 和 macOS 上给版本自己的 `packages` 加上所有者的写权限，这样只读的模块缓存能被删掉 |
 
 ## 版本是怎么找到的
 

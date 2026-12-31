@@ -65,7 +65,7 @@ vfox install golang@1.24.0
 export VFOX_GOLANG_GOPATH="$HOME/go"
 ```
 
-在 PowerShell 里，激活之前执行 `$env:VFOX_GOLANG_GOPATH = "$HOME\go"`。多个路径在 Unix 上用 `:` 分隔，在 Windows 上用 `;` 分隔，每个路径的 `bin` 目录都会加进 `PATH`。已有的包不会被移动，Go 会按需创建目录。取消设置这个变量，就恢复所选 Go 的默认设置。插件有意不继承环境里的 `GOPATH`，因为它可能指向之前选中的某个 vfox Go 版本。详见 [docs/zh-CN/gopath.md](docs/zh-CN/gopath.md)。
+在 PowerShell 里，激活之前执行 `$env:VFOX_GOLANG_GOPATH = "$HOME\go"`。多个路径在 Unix 上用 `:` 分隔，在 Windows 上用 `;` 分隔，每个路径的 `bin` 目录都会加进 `PATH`。已有的包不会被移动，Go 会按需创建目录。取消设置这个变量，就恢复所选 Go 的默认设置。插件有意不继承环境里的 `GOPATH`，因为它可能指向之前选中的某个 vfox Go 版本。详见 [docs/zh-CN/gopath.md](docs/zh-CN/gopath.md)。卸载一个版本时，它自己的 `packages`（包括模块缓存）会一起被删掉；共享的 `VFOX_GOLANG_GOPATH` 不会被动。
 
 ## 已经装好的 Go
 
