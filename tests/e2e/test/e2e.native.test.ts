@@ -302,9 +302,7 @@ function vfoxSuite(vfox: string): void {
         const modtest = join(target.work, "modtest");
         await mkdir(modtest, { recursive: true });
         await writeFile(join(modtest, "go.mod"), "module m\n");
-        await target.ok(
-            psActivated(`Set-Location -LiteralPath ${psQuote(modtest)}\ngo get golang.org/x/text@v0.21.0`),
-        );
+        await target.ok(psActivated(`Set-Location -LiteralPath ${psQuote(modtest)}\ngo get golang.org/x/text@v0.21.0`));
         await target.ok(mustExist(join(sdk, "packages", "pkg", "mod", "golang.org")));
         // A read-only corner of the shared GOPATH of the steps above: the hook must not change a
         // shared GOPATH, only the release's own packages. Windows has no such modes to compare.

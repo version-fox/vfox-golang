@@ -14,7 +14,7 @@ When you select a plugin-installed release with `vfox use --global`, vfox points
 
 The `GOPATH` is inside the release, so every release keeps its own packages and its own installed commands, and a release that is uninstalled takes them along. `go install` puts a command in `packages/bin`, which is on the `PATH`, so the shell finds it by its name. The plugin creates that directory when it installs the release, so the entry on the `PATH` exists from the start.
 
-Go writes its module cache below `packages` with read-only folders. On Linux and macOS the plugin gives the owner write permission below the release's own `packages` just before uninstalling it, so the whole release can be deleted. A shared `VFOX_GOLANG_GOPATH` and the `~/go` of a linked Go are not touched.
+Go writes its module cache below `packages` with read-only folders. On Linux and macOS the plugin gives the owner write permission below the release's own `packages` just before uninstalling it, so the whole release can be deleted. A shared `VFOX_GOLANG_GOPATH` and the `~/go` of a linked Go are not touched. It does the same for a `.v-<version>.removing` directory of the same version, left behind by an uninstall that failed before this fix. If only that leftover remains, the plugin is not called for it: run `chmod -R u+w` on the directory named in the error, then uninstall again.
 
 ```
 $ go env GOROOT GOPATH

@@ -284,7 +284,7 @@ function vfoxSuite(vfox: string, image: () => BuiltImage): void {
         );
         const asTester = (script: string) =>
             `runuser -u tester -- env HOME=/root PATH="$PATH" VFOX_HOME=${shQuote(target.home)} ${script}`;
-        await target.ok(asTester('test "$(id -u)" != 0'));
+        await target.ok(asTester(`sh -c 'test "$(id -u)" != 0'`));
         // The fixture is real: for this user the module cache is not writable, so deleting it as-is fails.
         await target.ok(asTester(`test ! -w ${shQuote(module)}`));
         const sharedModes = await target.ok(`stat -c '%a' ${shQuote(sentinel)} ${shQuote(`${sentinel}/file`)}`);

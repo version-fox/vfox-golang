@@ -84,7 +84,7 @@ vfox plugin test . --file tests/releases_test.lua
 
 `tests/releases_test.lua` 用 `tests/fixtures` 里的文件应答 `getReleases` 的两个请求，并让某些用例改掉一个应答，来看插件怎样对待失败或者非 200 的状态，或者排好一些只给一次的应答（先于固定的应答），也就是先失败、再通过的请求，来看它是否会再请求、请求几次；它没有应答的请求会让测试失败。它还会替 `VFOX_GOLANG_MIRROR` 改写 `os.getenv`，替平台改写 `RUNTIME`。它期望的校验和是 go.dev 自己的，写在文件里，所以插件读错了单元格就会失败。
 
-VM 禁用了 `os.execute` 和 `io.popen`，而 `PostInstall` 要运行 `mkdir`。`tests/post_install_test.lua` 在加载插件之前替换 `os.execute`，换成一个把命令记下来的函数，再按平台检查这条命令，包括路径里带空格和引号的情形。E2E 测试会在 Linux 和 Windows 上真正运行这条命令。
+VM 禁用了 `os.execute` 和 `io.popen`，而 `PostInstall` 要运行 `mkdir`。`tests/post_install_test.lua` 在加载插件之前替换 `os.execute`，换成一个把命令记下来的函数，再按平台检查这条命令，包括路径里带空格和引号的情形。`tests/pre_uninstall_test.lua` 对 `PreUninstall` 的 `chmod` 做同样的事，它只在 Linux 和 macOS 上运行。E2E 测试会在 Linux 和 Windows 上真正运行这些命令。
 
 想对真正的 go.dev 调用单个 hook，vfox 1.0.13 及以后有 `vfox plugin run`。它不会注册插件，`--os` 和 `--arch` 可以替别的平台作答：
 
