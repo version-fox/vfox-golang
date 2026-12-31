@@ -92,6 +92,14 @@ vfox link golang@1.23.1 /path/to/goroot
 
 The directory has to be the `GOROOT`: the one with `bin/go` in it and a `VERSION` file naming the release.
 
+The plugin records the first line of `VERSION` as the release of the installation, including a distribution’s build label. If a linked Go is upgraded in place, such as `/usr/local/go` replaced by the official installer, `vfox doctor` reports the change as a `sdk.drift` notice. Re-link the directory with `--force` to accept the new release under the same version name:
+
+```bash
+vfox link --force golang@1.23.1 /path/to/goroot
+```
+
+The recorded release then becomes the one now in the directory. Because vfox does not own a linked installation, `vfox doctor` reports this as a notice, not an error.
+
 Unreleased: `vfox link --detect golang` now recognizes a release followed by a build label in `VERSION`. For example, it lists Rocky Linux’s `go1.27.5 (Red Hat 1.27.5-1.el9_9)` as `1.27.5`. Release 0.4.3 skips that installation.
 
 ## Platforms

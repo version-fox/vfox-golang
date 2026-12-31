@@ -69,7 +69,7 @@ On PowerShell, use `$env:VFOX_GOLANG_GOPATH = "$HOME\go"` before activation. Sev
 
 ## A Go that is already installed
 
-When another tool already put a Go on the machine, `vfox link --detect golang` adopts it instead of downloading it again. When `go` does not come from vfox after `vfox use`, `vfox doctor` names the executable that shadows it and what to do. See [docs/versions.md](docs/versions.md#an-installation-that-is-already-there) and [docs/troubleshooting.md](docs/troubleshooting.md#another-go-comes-first).
+When another tool already put a Go on the machine, `vfox link --detect golang` adopts it instead of downloading it again. A linked Go that is upgraded in place is reported by `vfox doctor` as `sdk.drift`; `vfox link --force golang@<version> <path>` accepts the new release. When `go` does not come from vfox after `vfox use`, `vfox doctor` names the executable that shadows it and what to do. See [docs/versions.md](docs/versions.md#an-installation-that-is-already-there) and [docs/troubleshooting.md](docs/troubleshooting.md#another-go-comes-first).
 
 ## Releasing this plugin
 

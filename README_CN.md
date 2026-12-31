@@ -69,7 +69,7 @@ export VFOX_GOLANG_GOPATH="$HOME/go"
 
 ## 已经装好的 Go
 
-如果别的工具已经在这台机器上装了 Go，`vfox link --detect golang` 可以直接认领它，而不必再下载一份。`vfox use` 之后 `go` 不是 vfox 的时，`vfox doctor` 会指出是哪个可执行文件挡在前面，以及怎么办。见 [docs/zh-CN/versions.md](docs/zh-CN/versions.md#已经装好的-go) 和 [docs/zh-CN/troubleshooting.md](docs/zh-CN/troubleshooting.md#别的-go-排在前面)。
+如果别的工具已经在这台机器上装了 Go，`vfox link --detect golang` 可以直接认领它，而不必再下载一份。链接的 Go 被就地升级时，`vfox doctor` 会报告 `sdk.drift`；执行 `vfox link --force golang@<版本> <路径>` 即可接受新版本。`vfox use` 之后 `go` 不是 vfox 的时，`vfox doctor` 会指出是哪个可执行文件挡在前面，以及怎么办。见 [docs/zh-CN/versions.md](docs/zh-CN/versions.md#已经装好的-go) 和 [docs/zh-CN/troubleshooting.md](docs/zh-CN/troubleshooting.md#别的-go-排在前面)。
 
 ## 发布这个插件
 

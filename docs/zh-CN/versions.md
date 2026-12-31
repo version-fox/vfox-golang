@@ -92,6 +92,14 @@ vfox link golang@1.23.1 /path/to/goroot
 
 这个目录必须是 `GOROOT`：里面有 `bin/go`，还有写明版本名的 `VERSION` 文件。
 
+插件把 `VERSION` 文件的第一行记录为这个安装的版本，包括发行版的构建信息。如果链接的 Go 被就地升级，例如官方安装包替换了 `/usr/local/go`，`vfox doctor` 会把这一变化作为提示报告为 `sdk.drift`。用 `--force` 重新链接该目录，即可在同一个版本名上接受新版本：
+
+```bash
+vfox link --force golang@1.23.1 /path/to/goroot
+```
+
+记录中的版本随后会变成目录里现在的版本。因为 vfox 不拥有链接的安装，`vfox doctor` 只把它作为提示，而不是错误。
+
 未发布：`vfox link --detect golang` 现在能识别 `VERSION` 中带有发行版构建信息的 Go。例如，Rocky Linux 的 `go1.27.5 (Red Hat 1.27.5-1.el9_9)` 会列为 `1.27.5`。0.4.3 会跳过这个安装目录。
 
 ## 平台
