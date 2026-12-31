@@ -8,6 +8,7 @@
 
 截至目前，最新发布版本是 0.4.3；`main` 比它更新的内容都列在“未发布”下。
 
+- vfox 现在会读取项目里的 `.go-version` 文件（由 `goenv local <version>` 写入）。`1.25.5` 或 `go1.25.5` 这样的完整版本号会选中已安装的对应版本；把 `legacyVersionFile.strategy` 设为 `latest_installed` 或 `latest_available` 时，`1.25` 这样的前缀会解析到最新的匹配版本（[#50](https://github.com/version-fox/vfox-golang/issues/50)）。
 - 在使用 musl 的 Linux 上安装 Go 1.20 或更早的版本时，如果缺少 glibc 加载器，`vfox install` 会在下载前停止，并提示解决方法（[#45](https://github.com/version-fox/vfox-golang/issues/45)）。
 - 在 Linux 上，`vfox link --detect golang` 现在能找到 Homebrew 安装的 Go，并链接到对应版本的 `libexec` 目录。
 - 通过 `vfox link` 接入并记录的 Go 现在默认使用 `~/go`。插件安装的版本即使没有 `packages/bin`，也会保留自己的 `packages` 目录。即使安装目录是只读的，也可以运行 `go install` 和构建带依赖的项目。见 [gopath.md](gopath.md)（[#32](https://github.com/version-fox/vfox-golang/issues/32)）。

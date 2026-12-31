@@ -34,6 +34,8 @@ vfox install golang@1.27rc3       # 候选版本和 beta 版本也在列表里
 
 `1.24` 或 `1` 不是一个版本。安装会以 `No Go release found for "1.24" on linux/amd64` 停下，0.4.1 及之前的版本则打印 `Install golang@ success!`，什么也不装。请从 `vfox search golang` 里复制版本号。搜索、安装、使用、卸载以及平台的细节见 [docs/zh-CN/versions.md](docs/zh-CN/versions.md)。
 
+`goenv local <version>` 写下的 `.go-version` 文件会在 vfox 进入项目目录时读取。完整版本号（如 `1.25.5`，也可以写成 `go1.25.5`）会选中已安装的对应版本。把 `legacyVersionFile.strategy` 设为 `latest_installed` 或 `latest_available` 时，`1.25` 或 `1` 这样的前缀会解析到最新的匹配版本。见 [docs/zh-CN/versions.md](docs/zh-CN/versions.md#项目版本文件)。
+
 ## 环境变量
 
 对选中的版本，插件会设置：

@@ -10,6 +10,7 @@ hooks/available.lua             vfox search
 hooks/pre_install.lua           vfox install: choose the archive
 hooks/post_install.lua          creates the bin directory of the GOPATH
 hooks/env_keys.lua              GOROOT, GOPATH and PATH
+hooks/parse_legacy_file.lua     the project's .go-version file, written by goenv
 hooks/detect.lua                vfox link --detect: the Go installations already on the machine
 lib/constants.lua               the address of go.dev
 lib/utils.lua                   the releases that go.dev lists
@@ -17,6 +18,7 @@ Injection.lua                   type hints for what vfox injects, never loaded
 tests/env_keys_test.lua         EnvKeys: GOROOT, GOPATH and PATH, with and without VFOX_GOLANG_GOPATH
 tests/releases_test.lua         Available and PreInstall, against the saved answers of go.dev
 tests/post_install_test.lua     the command PostInstall runs, with os.execute replaced
+tests/parse_legacy_file_test.lua  ParseLegacyFile: .go-version, byte order marks and strategies
 tests/detect_test.lua           Detect and the shadow hints, with stubbed directory listings
 tests/fixtures/                 the saved answers of go.dev, see the README there
 tests/e2e/                      E2E tests: containers on Linux, the machine itself on Windows, see e2e.md
@@ -36,6 +38,7 @@ vfox loads `metadata.lua`, calls a hook when a command needs it, and puts `PLUGI
 | `vfox search golang` | `Available`, unless vfox has an answer of the last 12 hours |
 | `vfox install golang@1.24.0` | `PreInstall` returns the URL, the checksum and the name. vfox downloads, verifies and unpacks, then calls `PostInstall` |
 | `vfox use golang@1.24.0` | `EnvKeys` provides the variables |
+| a directory with `.go-version` | `ParseLegacyFile` reads the requested Go version, see [versions.md](versions.md#project-version-files) |
 | `vfox link golang@1.23.1 /path/to/goroot` | none by the plugin: vfox checks the directory through `EnvKeys` |
 | `vfox link --detect golang` | `Detect` lists the installations already on the machine |
 | `vfox uninstall golang@1.24.0` | none |

@@ -10,6 +10,7 @@ hooks/available.lua             vfox search
 hooks/pre_install.lua           vfox install：选出压缩包
 hooks/post_install.lua          创建 GOPATH 的 bin 目录
 hooks/env_keys.lua              GOROOT、GOPATH 和 PATH
+hooks/parse_legacy_file.lua     项目里的 .go-version 文件，由 goenv 写入
 hooks/detect.lua                vfox link --detect：机器上已经装好的 Go
 lib/constants.lua               go.dev 的地址
 lib/utils.lua                   go.dev 列出的版本
@@ -17,6 +18,7 @@ Injection.lua                   vfox 注入内容的类型提示，不会被加�
 tests/env_keys_test.lua         EnvKeys：GOROOT、GOPATH 和 PATH，设置与不设置 VFOX_GOLANG_GOPATH
 tests/releases_test.lua         Available 和 PreInstall，针对保存下来的 go.dev 的应答
 tests/post_install_test.lua     PostInstall 运行的命令，os.execute 被替换掉
+tests/parse_legacy_file_test.lua  ParseLegacyFile：.go-version、字节顺序标记和策略
 tests/detect_test.lua           Detect 和 shadow hints，目录列表由 stub 提供
 tests/fixtures/                 保存下来的 go.dev 的应答，见那里的 README
 tests/e2e/                      E2E 测试：Linux 上用容器，Windows 上用机器本身，见 e2e.md
@@ -36,6 +38,7 @@ vfox 加载 `metadata.lua`，在命令需要时调用 hook，并提供 `PLUGIN` 
 | `vfox search golang` | `Available`，除非 vfox 有最近 12 小时内的结果 |
 | `vfox install golang@1.24.0` | `PreInstall` 返回地址、校验和和名字。vfox 下载、校验、解压，然后调用 `PostInstall` |
 | `vfox use golang@1.24.0` | `EnvKeys` 提供环境变量 |
+| 带 `.go-version` 的目录 | `ParseLegacyFile` 读出请求的 Go 版本，见 [versions.md](versions.md#项目版本文件) |
 | `vfox link golang@1.23.1 /path/to/goroot` | 插件不做什么：vfox 通过 `EnvKeys` 检查这个目录 |
 | `vfox link --detect golang` | `Detect` 列出机器上已经装好的 Go |
 | `vfox uninstall golang@1.24.0` | 无 |
