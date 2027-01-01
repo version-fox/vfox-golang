@@ -73,6 +73,16 @@ local function fetch(url)
     error(("cannot list the Go releases: %s (after %d attempts)"):format(reason, ATTEMPTS), 0)
 end
 
+-- mise returns inner HTML for text(); read the leaf when go.dev wraps a cell in markup.
+local function cellText(cell, tag)
+    local text = cell:text()
+    if text == "" then
+        return text
+    end
+    local leaf = cell:find(tag):text()
+    return leaf ~= "" and leaf or text
+end
+
 function getReleases(mirror)
     local result = {}
     local GOLANG_DOWNLOAD_URL = mirror or GOLANG_URL
@@ -96,14 +106,14 @@ function getReleases(mirror)
     doc:find("div.toggle"):each(function(i, selection)
         local versionStr = selection:attr("id")
         if versionStr and versionStr:match("^go%d") then
-            selection:find("table.downloadtable tbody tr"):each(function(ti, ts)
+            selection:find("table.downloadtable tr"):each(function(ti, ts)
                 local td = ts:find("td")
-                local filename = td:eq(0):text()
                 local kind = td:eq(1):text()
                 local os = td:eq(2):text()
                 local arch = td:eq(3):text()
-                local checksum = td:eq(5):text()
                 if kind == "Archive" and os == type.osType and arch == type.archType then
+                    local filename = cellText(td:eq(0), "a")
+                    local checksum = cellText(td:eq(5), "tt")
                     local release = {
                         version = string.sub(versionStr, 3),
                         url = GOLANG_DOWNLOAD_URL .. filename,

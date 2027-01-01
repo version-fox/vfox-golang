@@ -390,6 +390,20 @@ case("The retries end: three attempts, and the failure of the last one is report
     assert(contains(message, PAGE_URL) and contains(message, "503") and contains(message, "after 3 attempts"), message)
 end)
 
+case("PreInstall reads the link and checksum inside archive cells without an explicit tbody", function()
+    setup("linux", "amd64")
+    answers[PAGE_URL].body = [[<div class="toggle" id="go1.24.0"><table class="downloadtable">
+        <thead><tr><th>File name</th></tr></thead>
+        <tr><td>
+            <a href="/dl/go1.24.0.linux-amd64.tar.gz">go1.24.0.linux-amd64.tar.gz</a>
+        </td><td>Archive</td><td>Linux</td><td>x86-64</td><td>75MB</td><td>
+            <tt>]] .. DIGESTS.linux_amd64 .. [[</tt>
+        </td></tr></table></div>]]
+    local release = plugin:PreInstall({ version = "1.24.0" })
+    assert(release.url == PAGE_URL .. "go1.24.0.linux-amd64.tar.gz", release.url)
+    assert(release.sha256 == DIGESTS.linux_amd64, release.sha256)
+end)
+
 case("Archive rows with a 40-character SHA-1 checksum are keyed as sha1 instead of sha256", function()
     setup("linux", "amd64")
     local sha1 = "332b64236d30a8805fc8dd8b3a269915b4c507fe"
